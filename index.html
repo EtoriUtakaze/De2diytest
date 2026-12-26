@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; font-src data:; base-uri 'none'; form-action 'none'">
-<title>De2 Web · v0.4.0</title>
+<title>De2 Web · v0.4.1</title>
 <style>:root{color-scheme:dark;--muted:#b2aabc;--border:#3c3545;--gold:#f4c989;--fg:#f2eff6;--panel:#1c1921;--control:#2b2632;--edge:#544b5e;--thin:#3a3443;--serif:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;background:#111015;color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Arial,"Liberation Sans",sans-serif;font-synthesis:none;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -214,6 +214,8 @@ progress{width:100%;height:7px;accent-color:var(--gold);margin:18px 0 0}
 #toast,#stageToast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:100;max-width:min(93%,540px);width:max-content;word-break:break-word;background:#292531f5;color:#ffebc9;border:1px solid #6d657b;border-radius:9px;font-size:14px;line-height:1.55;padding:12px 18px;box-shadow:0 10px 30px #0008;pointer-events:none}
 #stageToast{position:absolute;bottom:12%}
 #drop{pointer-events:none;margin:12px;border:2px dashed #efcb8e;color:#fff4df;font-size:18px;gap:14px}
+#meter{position:absolute;z-index:3;right:1.5%;top:16%;white-space:pre;pointer-events:none;user-select:none;font:500 clamp(10px,1.33vw,14px)/1.5 ui-monospace,Menlo,monospace;color:#eefaff;background:rgba(4,19,32,.77);padding:.37em .68em;border-radius:5px;font-variant-numeric:tabular-nums}
+#viewport.tiny #meter{font-size:9px;top:23%}
 #preroll{position:absolute;top:32%;left:50%;transform:translate(-50%,-50%);color:white;font-size:17px;text-shadow:0 2px 6px #000;background:#081421b0;letter-spacing:.08em;padding:10px 22px;border-radius:40px;pointer-events:none}
 #pauseLayer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(3,10,18,.62)}
 .pauseCard{background:#081623e8;border:1px solid var(--edge);border-radius:16px;text-align:center;width:min(455px,100%);padding:24px 24px 22px;max-height:100%;overflow:auto}
@@ -427,7 +429,7 @@ button .ic:first-child:not(:last-child){margin-right:7px}
 </defs></svg>
 <main id="home">
  <header class="app-header">
-  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 44"><g fill="none" stroke="currentColor" stroke-width="1.35"><path d="M20 2 38 22 20 42 2 22ZM20 8 32 22 20 36 8 22Z"/><path d="M14 19v10m6-17v20m6-16v9" stroke-width="2.3"/></g><path fill="currentColor" d="M32 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6"/></svg><h1>De2 Web</h1><span class="version">v0.4.0</span></div>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 44"><g fill="none" stroke="currentColor" stroke-width="1.35"><path d="M20 2 38 22 20 42 2 22ZM20 8 32 22 20 36 8 22Z"/><path d="M14 19v10m6-17v20m6-16v9" stroke-width="2.3"/></g><path fill="currentColor" d="M32 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6"/></svg><h1>De2 Web</h1><span class="version">v0.4.1</span></div>
   <nav class="imports" aria-label="文件导入">
    <button id="helpBtn" class="icon" aria-label="使用说明" title="使用说明"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button>
    <button id="skinBtn"><svg class="ic" aria-hidden="true"><use href="#i-skin"/></svg><span id="skinLabel">导入皮肤</span></button>
@@ -470,7 +472,7 @@ button .ic:first-child:not(:last-child){margin-right:7px}
        <button id="standPlay" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>播放</button>
        <button id="standExit"><svg class="ic" aria-hidden="true"><use href="#i-shrink"/></svg>退出全屏</button>
       </div>
-      <span id="preroll" hidden></span><div id="stageToast" role="alert" hidden></div>
+      <div id="meter" hidden aria-hidden="true"></div><span id="preroll" hidden></span><div id="stageToast" role="alert" hidden></div>
   <div id="pauseLayer" hidden role="dialog" aria-label="演奏菜单">
    <div class="pauseCard">
     <small id="pauseSub">AUTO PLAY</small>
@@ -525,11 +527,14 @@ button .ic:first-child:not(:last-child){margin-right:7px}
    </div></details>
    <details open><summary>皮肤与画面</summary><div class="section-content">
     <div class="skin-row"><select id="theme" aria-label="主题皮肤" disabled><option value="">尚未导入皮肤</option></select><button id="mix" disabled><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>混搭</button></div>
+    <label class="field">画面模式<select id="quality"><option value="1">均衡 · 1280 px</option><option value="2">流畅 · 960 px</option><option value="0">原画 · 1600 px</option></select></label>
+    <p class="note">标注值为自动分辨率的长边上限。均衡与流畅会缓存背景，音符和判定特效保持逐帧更新。</p>
     <label class="switch-row">动态背景<input id="effects" type="checkbox"></label>
     <label class="switch-row">区分有无琴音的音符<input id="distinct" type="checkbox"></label>
     <label class="switch-row">依装置比例延展操作范围<input id="responsive" type="checkbox"></label>
    </div></details>
    <details><summary>手动判定</summary><div class="section-content">
+    <label class="field">触控方式<select id="eventMode"><option value="auto">自动 · Safari 优先多点触控</option><option value="touch">Touch · 多点触控</option><option value="pointer">Pointer · 指针事件</option></select></label>
     <label class="switch-row">判定调整<input type="checkbox" id="optimized"></label>
     <p class="note">调整滑音与单点抢判、长按占位和短于 50 ms 的长按结算。</p>
     <div class="tune"><div class="slider-label"><label for="judgeOffset">判定偏移</label><output for="judgeOffset"></output></div><div class="slider"><button data-adjust="judgeOffset" data-by="-1" title="调整判定偏移" aria-label="降低判定偏移">−</button><input id="judgeOffset" type="range" min="-250" max="250" step="1" aria-label="判定偏移"><button data-adjust="judgeOffset" data-by="1" title="调整判定偏移" aria-label="增加判定偏移">+</button></div></div>
@@ -545,6 +550,7 @@ button .ic:first-child:not(:last-child){margin-right:7px}
    </div></details>
    <details><summary>其他设置</summary><div class="section-content">
     <label class="field">渲染分辨率<select id="resolution"><option value="auto">自动</option><option value="960">省电 · 960 px</option><option value="1280">标准 · 1280 px</option><option value="1920">高清 · 1920 px</option><option value="native">原始像素</option></select></label>
+    <label class="switch-row">显示帧率与触控统计<input type="checkbox" id="monitor"></label>
     <label class="switch-row">兼容全屏<input type="checkbox" id="compat"></label>
     <p class="note">直接铺满浏览器可用区域。竖屏会自动旋转，浏览器工具栏可能保留。</p>
     <button id="restore" class="secondary">恢复默认设置</button>
@@ -586,6 +592,10 @@ button .ic:first-child:not(:last-child){margin-right:7px}
     <p>手动模式下，按音符的横向位置点击，滑音可提前接住，长按允许换指。点滑要用同一根手指在 200 ms 内滑出足够距离，方向不限。点击右上角的暂停图标可暂停。</p>
     <p>长按暂停后，继续时有一秒时间将手指放回。手动演奏中拖动进度条会清空判定并进入片段练习，按全谱计算达成率。点重来回到完整演奏。</p>
     <p>自动模式下，点击画面可暂停。演奏结束后点击结算画面可跳过动画。外接键盘可用空格播放或暂停，F 切换全屏。</p>
+    <h3>手动判定与性能</h3>
+    <p>iPad 默认使用流畅模式。若曾指定渲染分辨率，切回「自动」可跟随画面模式。关闭动态背景仍会显示判定线和打击特效。</p>
+    <p>遇到漏判时，可在「其他设置」打开帧率与触控统计。每按下一根手指，落指次数会加一。取消次数记录浏览器或页面中断的触点。</p>
+    <p>在「手动判定」打开调试，可查看最近一次落指选中的音符和时间差。负数表示偏早。滑音与点滑的起手信息不代表最终判定。</p>
     <h3>本地文件</h3>
     <p>支持内嵌音源的 DNT，也可单独选择 MP3、OGG、WAV、M4A 等音源。没有背景音乐时仍可演奏带琴音的音符。文件仅在本地读取，刷新页面后需重新选择。</p>
     <button id="clearProject" class="secondary">清空谱面与音源</button>
@@ -1028,7 +1038,12 @@ class DE2Fullscreen {
     }
     point(event) {
         const p = event.touches?.[0] || event.changedTouches?.[0] || event;
-        const r = this.viewport.getBoundingClientRect();
+        // All fingers and coalesced samples in one dispatch share a viewport.
+        let r = this.inputRect;
+        if (!r) {
+            this.inputRect = r = this.viewport.getBoundingClientRect();
+            Promise.resolve().then(() => { this.inputRect = null; });
+        }
         const dx = p.clientX - r.left, dy = p.clientY - r.top;
         const rotated = this.active && this.rotated;
         const x = rotated ? dy : dx, y = rotated ? r.width - dx : dy;
@@ -1143,13 +1158,14 @@ const PE2Hud=function(pack){
   function soft(c,amount=1){
     c.shadowColor='rgba(3,3,6,.75)';c.shadowOffsetX=0;c.shadowOffsetY=1.5*amount;c.shadowBlur=4*amount;
   }
-  let header,headerKey='',headerWidth=0;
+  let header,headerTitle,headerDiff,headerLevel,headerSize,headerWidth=0;
   function songName(c,s,w){
-    const rawTitle=String(s.title??'').replace(/[\r\n\t]/g,' ').trim();
-    const diff=String(s.difficulty??'').toLowerCase(),level=String(s.level??'').trim();
-    const key=JSON.stringify([rawTitle,diff,level,Math.round(w)]);
-    if(headerKey!==key){
-      headerKey=key;drop(header);
+    const width=Math.round(w);
+    if(headerSize!==width||headerTitle!==s.title||headerDiff!==s.difficulty||headerLevel!==s.level){
+      headerTitle=s.title;headerDiff=s.difficulty;headerLevel=s.level;headerSize=width;
+      const rawTitle=String(s.title??'').replace(/[\r\n\t]/g,' ').trim();
+      const diff=String(s.difficulty??'').toLowerCase(),level=String(s.level??'').trim();
+      drop(header);
       const title=Array.from(rawTitle).slice(0,110).join('');
       const max=Math.max(280,w-325-240);
       headerWidth=Math.min(max,Math.max(496,Math.min(write(null,d.titles,title,0,0,32),max)+115));
@@ -1244,41 +1260,50 @@ const PE2Hud=function(pack){
     comboRun.state=state;comboRun.str=str;comboRun.width=width;
     return comboRun;
   }
-  // The three feedback clips share this four-texture shimmer material.
-  // The static samples are shared by all frames. Only the moving star and
-  // stretch samples depend on time. The resulting strip is about 7K pixels.
+  // The three feedback clips share a four-texture shimmer. Its UV transforms
+  // are separable. Precompute static coordinates and update only two columns
+  // per x and one row per y before blending the original 160x44 pixels.
   const dw=160,dh=44;
   let shimmer=null;
-  function sampler(plane){
-    const [key,w,h]=plane,a=raw[key];
-    return (u,v)=>a[Math.min(h-1,((1-v)*h)|0)*w+Math.min(w-1,(u*w)|0)]/255;
-  }
   function makeShimmer(){
     const c=surface(dw,dh),img=c.createImageData(dw,dh);
-    const [mask,layer,stretch,stars]=d.deco.map(sampler);
+    const [[m,mw,mh],[l,lw,lh],[a,aw,ah],[b,bw,bh]]=d.deco;
+    const mask=raw[m],layer=raw[l],stretch=raw[a],stars=raw[b];
     const mm=new Float32Array(dw*dh),glow=new Float32Array(dw*dh);
-    for(let y=0,k=0;y<dh;y++)for(let x=0;x<dw;x++,k++){
-      const u=(x+.5)/dw,v=1-(y+.5)/dh;
-      mm[k]=mask(clamp(u*.85-.02),v);
-      glow[k]=layer(u,clamp(v*1.5-.3));
+    const mx=new Int32Array(dw),my=new Int32Array(dh);
+    const ax=new Int32Array(dw),bx=new Int32Array(dw),by=new Int32Array(dh);
+    for(let y=0,k=0;y<dh;y++){
+      const v=1-(y+.5)/dh;
+      my[y]=Math.min(mh-1,((1-v)*mh)|0)*mw;
+      by[y]=Math.min(bh-1,((1-(2*v+.5)%1)*bh)|0)*bw;
+      const ly=Math.min(lh-1,((1-clamp(v*1.5-.3))*lh)|0)*lw;
+      for(let x=0;x<dw;x++,k++){
+        const u=(x+.5)/dw;
+        mm[k]=mask[my[y]+Math.min(mw-1,(clamp(u*.85-.02)*mw)|0)]/255;
+        glow[k]=layer[ly+Math.min(lw-1,(u*lw)|0)]/255;
+        if(!y)ax[x]=Math.min(aw-1,(clamp(1.03-u)*aw)|0);
+      }
     }
-    return {c,img,mm,glow,mask,stretch,stars};
+    return {c,img,mm,glow,mask,stretch,stars,mx,my,ax,bx,by,mw,aw,ah,bw};
   }
   function deco(c,w,h,t,alpha,color) {
     if(alpha<=.005)return;
     if(!shimmer)shimmer=makeShimmer();
-    const {c:strip,img,mm,glow,mask,stretch,stars}=shimmer;
+    const {c:strip,img,mm,glow,mask,stretch,stars,mx,my,ax,bx,by,mw,aw,ah,bw}=shimmer;
     const bytes=img.data,travel=t*1.5%1,expand=4-5.8*alpha;
     const r=color[0]*255,g=color[1]*255,b=color[2]*255;
+    for(let x=0;x<dw;x++){
+      const u=(x+.5)/dw;
+      mx[x]=Math.min(mw-1,((u+.36+alpha)%1*mw)|0);
+      bx[x]=Math.min(bw-1,((2*u+travel)%1*bw)|0);
+    }
     for(let y=0,k=0;y<dh;y++){
-      const v=1-(y+.5)/dh,ty=clamp(.5+(v-.5)*expand),vy=(2*v+.5)%1;
+      const v=1-(y+.5)/dh,ty=clamp(.5+(v-.5)*expand);
+      const iy=Math.min(ah-1,((1-ty)*ah)|0)*aw,jy=by[y],ky=my[y];
       for(let x=0;x<dw;x++,k++){
-        const u=(x+.5)/dw,m=mm[k];
-        if(m===0){bytes[k*4+3]=0;continue}
-        const s=stars((2*u+travel)%1,vy);
-        const tint=mask((u+.36+alpha)%1,v)*255;
+        const m=mm[k],s=stars[jy+bx[x]]/255,tint=mask[ky+mx[x]];
         bytes[k*4]=r+tint;bytes[k*4+1]=g+tint;bytes[k*4+2]=b+tint;
-        bytes[k*4+3]=255*alpha*m*(s*m+glow[k]+stretch(clamp(1.03-u),ty));
+        bytes[k*4+3]=255*alpha*m*(s*m+glow[k]+stretch[iy+ax[x]]/255);
       }
     }
     strip.putImageData(img,0,0);
@@ -1386,6 +1411,8 @@ const PE2Hud=function(pack){
     const pad=7,small=debug.h<365,top=Math.round(Math.min(debug.h*.25,Math.max(38,debug.h*.13)));
     const f=small?10:Math.min(14,Math.max(11,debug.w*.012));
     const rows=[(debug.optimized?'调整开':'调整关')+'   '+stats.active+' 指   '+stats.lastAgeMs.toFixed(1)+' ms',
+      '落指 '+stats.downs+'   取消 '+stats.cancelled+'   '+stats.mode,
+      debug.lastDown||'等待落指',
       '偏移 '+(debug.offset>0?'+':'')+debug.offset+' ms   点滑 '+debug.threshold.toFixed(1)+' px'];
     if(e){
       const kind=e.kind===2?'Flick':e.kind===1?(e.duration>0?'Slide Hold':'Slide'):e.duration>0?'Hold':'Tap';
@@ -1441,7 +1468,6 @@ const PE2Hud=function(pack){
   }
   return {draw,hit,dispose};
 };
-
 // Each effect slot is independent, including when several themes are combined.
 const basicKeys=['charming','good','bad','fail'];
 const swipeKeys=basicKeys.map(k=>'swipe_'+k);
@@ -1485,7 +1511,7 @@ const PE2Sparks=function(effect,board){
   return tracks?duration(tracks):0;
  }
  const dims=[3,2,4,4],names=['local','uv','clr','aux'],stride=13;
- let capacity=2048;
+ let capacity=4096;
  for(const key of [...endKeys,'longpress'])for(const layer of data[key]||[])capacity=Math.max(capacity,layer.mesh?.indices.length||0);
  const out=new Float32Array(stride*capacity),pts=[[-.5,.5],[.5,.5],[.5,-.5],[-.5,-.5]],ix=[0,1,2,0,2,3];
  const tex=new Map(),prg=new Map(),mats=new Map();
@@ -1591,6 +1617,9 @@ const PE2Sparks=function(effect,board){
    buf=gl.createBuffer();layout();gl.bufferData(gl.ARRAY_BUFFER,out.byteLength,gl.DYNAMIC_DRAW);
   }finally{restore();}
  }
+ // Accumulate ordered runs. Material changes split draws without uploading the VBO again.
+ const runMat=[],runStart=[];
+ let runCount=0,program=null,srcBlend=null,dstBlend=null;
  function begin(renderer,t){
   ren=renderer;clock=t;
   renderer.r.flush();
@@ -1598,18 +1627,29 @@ const PE2Sparks=function(effect,board){
   if(vao)gl.bindVertexArray(vao);else layout();
   gl.bindBuffer(gl.ARRAY_BUFFER,buf);
   gl.enable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
-  current=null;wr=0;
+  current=null;wr=runCount=0;program=srcBlend=dstBlend=null;
  }
  function flush(){
   if(!wr)return;
-  gl.bufferSubData(gl.ARRAY_BUFFER,0,out.subarray(0,wr));gl.drawArrays(gl.TRIANGLES,0,wr/stride);wr=0;
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,out.subarray(0,wr));
+  for(let k=0;k<runCount;k++){
+   bind(runMat[k]);
+   const end=k+1<runCount?runStart[k+1]:wr/stride;
+   gl.drawArrays(gl.TRIANGLES,runStart[k],end-runStart[k]);
+  }
+  current=null;wr=runCount=0;
  }
  function use(d){
   const m=mats.get(d);
   if(current===m)return;
-  flush();current=m;
-  gl.useProgram(m.id);
-  gl.blendFuncSeparate(m.src,m.dst,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  current=m;runMat[runCount]=m;runStart[runCount++]=wr/stride;
+ }
+ function bind(m){
+  if(program!==m.id){gl.useProgram(m.id);program=m.id}
+  if(srcBlend!==m.src||dstBlend!==m.dst){
+   gl.blendFuncSeparate(m.src,m.dst,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+   srcBlend=m.src;dstBlend=m.dst;
+  }
   for(let i=0;i<m.tx.length;i++){
    const [loc,ob]=m.tx[i];
    gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,ob);gl.uniform1i(loc,i);
@@ -1642,8 +1682,8 @@ const PE2Sparks=function(effect,board){
    renderer.r.quad(fallback,[renderer.P(l,0,upto),renderer.P(r,0,upto),renderer.P(r,0,z),renderer.P(l,0,z)],alpha,m.u[t?'_Color0':'_Color1'].slice(0,3));return;
   }
   if(!holds){begin(renderer,o.time+elapsed);holds=true;}
-  use(m);
   if(wr+6*stride>out.length)flush();
+  use(m);
   for(const i of ix)vertex(i===0||i===3?x-half:x+half,0,i<2?upto:z,i===0||i===3?0:1,i<2?upper:0,1,1,1,alpha,t);
  }
  function finishHolds(){
@@ -1676,7 +1716,7 @@ const PE2Sparks=function(effect,board){
     const axis=mesh?.axis,dx=axis?C[14]:0,dy=axis?C[15]:0,dz=axis?C[16]:mesh?Math.hypot(C[6],C[7],C[8]):0;
     const ox=origin+mirror*C[0]*span,aux=axis?0:1;
     const sp=soft?[]:null;
-    if(!soft){use(material);if(wr+indices.length*stride>out.length)flush();}
+    if(!soft){if(wr+indices.length*stride>out.length)flush();use(material);}
     for(let i=0;i<(soft?4:indices.length);i++){
      const l=soft?i:indices[i],obj=mesh&&!soft,pt=obj?mesh.positions[l]:pts[l];
      const a=pt[0],b=pt[1],h=obj?pt[2]:0;
@@ -2027,12 +2067,13 @@ const PE2Scene = function(gl, bg, judge) {
     for(const [type,obj] of resources)gl['delete'+type](obj);
     resources.length=0;programs.clear();images.clear();
   }
-  let emitters,sky,lineScene,bright,final,fb,bloom,screen;
+  let emitters,sky,lineScene,bright,final,copy,fb,bloom,screen;
   const clear=bg.data.clear,post=bg.data.post;
   try{
     begin();gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
     emitters=weather(bg);sky=init(bg,false);lineScene=init(judge,true);
     bright=program(baseVS,brightFS);final=program(baseVS,finalFS);
+    copy=program(baseVS,'precision highp float;varying highp vec2 tc;uniform highp sampler2D image;void main(){gl_FragColor=texture2D(image,tc);}');
     screen=buffer(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]));
     for(const p of programs.values())linked(p);
     if(emitters)bindValues(emitters);bindValues(sky);bindValues(lineScene);
@@ -2040,32 +2081,74 @@ const PE2Scene = function(gl, bg, judge) {
     programs.clear();images.clear();
   }catch(e){dispose();throw e}finally{end()}
   bg=null;judge=null;
-  let last=-1e5,lastW=0,lastH=0;
-  function draw(t,w,h,clock){
-    if(w<=0||h<=0)return;
-    begin();
-    const scale=Math.min(1,Math.sqrt(600000/(w*h))),sw=Math.round(w*scale),sh=Math.round(h*scale);
-    if(Math.abs(last-t)>.032||lastW!==w||lastH!==h){
-      resize(fb,sw,sh);gl.clearColor(clear[0],clear[1],clear[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      drawItems(sky,w,h,t);if(emitters)drawItems(emitters,w,h,t);
-      gl.disable(gl.BLEND);resize(bloom,Math.max(1,sw>>3),Math.max(1,sh>>3));
-      gl.bindBuffer(gl.ARRAY_BUFFER,screen);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-      gl.useProgram(bright.id);gl.uniform2f(bright.u.stepSize.loc,2/sw,2/sh);
-      gl.uniform1f(bright.u.threshold.loc,post[0]);gl.bindTexture(gl.TEXTURE_2D,fb.t);gl.uniform1i(bright.u.image.loc,0);
-      gl.drawArrays(gl.TRIANGLES,0,3);last=t;lastW=w;lastH=h;
-    }
-    gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
-    gl.useProgram(final.id);gl.bindBuffer(gl.ARRAY_BUFFER,screen);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  let last=-1e5,lastW=0,lastH=0,lastLevel=-1,lastDynamic=null;
+  let plate=null,cacheAvailable=true;
+  function screenPass(p){
+    gl.useProgram(p.id);gl.bindBuffer(gl.ARRAY_BUFFER,screen);gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  }
+  function finishScene(){
+    screenPass(final);
     gl.uniform2f(final.u.stepSize.loc,1.25/bloom.w,1.25/bloom.h);
     gl.uniform4f(final.u.params.loc,post[0],post[1],post[2],post[3]);
     gl.uniform4f(final.u.grade.loc,post[4],post[5],post[6],post[7]);
-    gl.bindTexture(gl.TEXTURE_2D,fb.t);gl.uniform1i(final.u.image.loc,0);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,fb.t);gl.uniform1i(final.u.image.loc,0);
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bloom.t);gl.uniform1i(final.u.bright.loc,1);
     gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function draw(t,w,h,clock,dynamic=true,level=1){
+    if(w<=0||h<=0)return;
+    if(!dynamic)t=0;
+    begin();
+    const light=level===2;
+    let cached=level!==0&&cacheAvailable;
+    // A single cache belongs to the active scene, never to the whole skin library.
+    // Time is in chart seconds so a seek, mode switch or resize is immediately visible.
+    if(Math.abs(last-t)>(light ? .064 : .032)||lastW!==w||lastH!==h||
+       lastLevel!==level||lastDynamic!==dynamic||(dynamic&&t<last)){
+      const scale=Math.min(1,Math.sqrt((light?300000:600000)/(w*h)));
+      const sw=Math.max(1,Math.round(w*scale)),sh=Math.max(1,Math.round(h*scale));
+      resize(fb,sw,sh);gl.clearColor(clear[0],clear[1],clear[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      drawItems(sky,w,h,t);if(emitters)drawItems(emitters,w,h,t);
+      gl.disable(gl.BLEND);resize(bloom,Math.max(1,sw>>3),Math.max(1,sh>>3));
+      screenPass(bright);
+      gl.uniform2f(bright.u.stepSize.loc,2/sw,2/sh);
+      gl.uniform1f(bright.u.threshold.loc,post[0]);gl.bindTexture(gl.TEXTURE_2D,fb.t);gl.uniform1i(bright.u.image.loc,0);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      if(cached){
+        // Compose bloom, tone mapping and sRGB once per background frame.
+        // At 1600 x 900 this single RGBA8 target consumes 5.49 MiB.
+        const factor=light?scale:Math.min(1,Math.sqrt(2073600/(w*h)));
+        try{
+          if(!plate)plate=target(false);
+          const exact=factor===1;
+          if(plate.exact!==exact){
+            gl.bindTexture(gl.TEXTURE_2D,plate.t);
+            params(exact?gl.NEAREST:gl.LINEAR,gl.CLAMP_TO_EDGE,gl.CLAMP_TO_EDGE);
+            plate.exact=exact;
+          }
+          resize(plate,Math.max(1,Math.round(w*factor)),Math.max(1,Math.round(h*factor)));
+        }catch(error){
+          // If this optional target cannot be allocated, keep the direct path.
+          cached=cacheAvailable=false;
+        }
+        if(cached)finishScene();
+      }else if(plate&&cacheAvailable&&plate.w>1){
+        resize(plate,1,1);
+      }
+      last=t;lastW=w;lastH=h;lastLevel=level;lastDynamic=dynamic;
+    }
+    gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);
+    if(cached){
+      screenPass(copy);
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,plate.t);
+      gl.uniform1i(copy.u.image.loc,0);gl.drawArrays(gl.TRIANGLES,0,3);
+    }else finishScene();
     end();
   }
   function line(t,w,h,clock){
-    begin();gl.viewport(0,0,w,h);drawItems(lineScene,w,h,t);end();
+    // The judgement line has its own timeline, independent of the sky cache.
+    begin();gl.viewport(0,0,w,h);drawItems(lineScene,w,h,clock??t);end();
   }
   return {draw,line,dispose};
 };
@@ -5756,6 +5839,9 @@ function autoFrame(data,t,fx) {
 }
 class Renderer {
   constructor(canvas,hud){
+    this._hits=[];this._seen=[];this._held=[];
+    this._quad=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+
     this.canvas=canvas;
     this.hud=hud;
     this.ctx=hud.getContext('2d');
@@ -5820,9 +5906,13 @@ class Renderer {
       col=colors.get(tint);
       if(!col){col=[tint[0]*1.38,tint[1]*1.3,tint[2]*1.25];colors.set(tint,col)}
     }
-    const strip=(l,r,u,v)=>this.r.quad(tex,[
-      [cx+l,top,d,z],[cx+r,top,d,z],[cx+r,bottom,d,z],[cx+l,bottom,d,z]
-    ],alpha,col,uv.v0,uv.v1,0,0,u,v);
+    const p=this._quad;
+    p[0][1]=p[1][1]=top;p[2][1]=p[3][1]=bottom;
+    for(let j=0;j<4;j++){p[j][2]=d;p[j][3]=z}
+    const strip=(l,r,u,v)=>{
+      p[0][0]=p[3][0]=cx+l;p[1][0]=p[2][0]=cx+r;
+      this.r.quad(tex,p,alpha,col,uv.v0,uv.v1,0,0,u,v);
+    };
     // The 8-vertex mesh fixes each shoulder at 0.20 units. If the inner
     // vertices meet or cross on very narrow keys, keep the entire face visible.
     const inner=half-.20*mat.x*scale;
@@ -5842,18 +5932,25 @@ class Renderer {
     if(!vis||!w||!h)return {combo:0,total:data.ends.length,score:0};
     const manual=input.judgement;
     const judged=manual||autoFrame(data,t,vis.sparks);
-    const hits=manual?(manual.hits||[]).map(e=>{
-      const o=data.items[e.noteIndex];
-      if(!o||e.time>t+.0001)return null;
-      const key=input.previewKey||vis.sparks.impact(o,e.q),age=Math.max(0,t-e.time);
-      if(age>=vis.sparks.tail(key,o))return null;
-      // Lock the emitter to the projected position at contact, even after the head disappears.
-      const fxZ=Math.abs(1-e.q)<1e-6?0:Math.max(0,(o.time-e.time)*o.v);
-      return {...o,age,key,fxZ,dir:e.dir};
-    }).filter(Boolean):judged.hits;
-    const seen=[],held=[];
+    const hits=manual?this._hits:judged.hits;
+    if(manual){
+      hits.length=0;
+      for(const e of manual.hits||[]){
+        const o=data.items[e.noteIndex];
+        if(!o||e.time>t+.0001)continue;
+        const key=input.previewKey||vis.sparks.impact(o,e.q),age=Math.max(0,t-e.time);
+        if(age>=vis.sparks.tail(key,o))continue;
+        // A chart item has at most one final impact. Reuse its descriptor until the effect expires.
+        const fx=o.impact||(o.impact={n:o.n,i:o.i,x:o.x,time:o.time,dim:o.dim});
+        fx.age=age;fx.key=key;fx.dir=e.dir;
+        fx.fxZ=Math.abs(1-e.q)<1e-6?0:Math.max(0,(o.time-e.time)*o.v);
+        hits.push(fx);
+      }
+    }
+    const seen=this._seen,held=this._held;
+    seen.length=held.length=0;
     r.start(w,h,cut);
-    vis.scene.draw(opt.effects?clock:0,w,h,clock);r.resume();
+    vis.scene.draw(opt.effects?clock:0,w,h,clock,opt.effects,opt.quality??1);r.resume();
     for(let i=upper(byStart,t,'appear')-1;i>=0&&byStart[i].prefixEnd>=t-(manual ? .65 : 0);i--){
       const o=byStart[i],n=o.n,dt=o.time-t;
       const status=manual?manual.states?.[o.i]:(t>=o.end?2:(dt<=0?1:0));
@@ -5869,7 +5966,7 @@ class Renderer {
       }
     }
     vis.sparks.finishHolds();r.flush();
-    vis.scene.line(opt.effects?clock:0,w,h,clock);r.resume();
+    vis.scene.line(clock,w,h,clock);r.resume();
     seen.sort((a,b)=>b.z-a.z);
     for(const o of seen){
       const n=o.n;
@@ -8471,6 +8568,23 @@ function create(chart,opts={},emit=()=>{}){
   }
   function down(p){
     let n=pick(p,null);
+    // Optional, read-only trace of the same selection used by the judge.
+    if(opts.trace){
+      let reason='';
+      if(!n){
+        reason='无候选';
+        for(const other of candidates){
+          if(states[other.i]===2||now>=other.deadline)continue;
+          if(states[other.i]===1&&optimized){reason='已在按住';continue}
+          if(active[other.i]){reason='横向未覆盖';break}
+          reason='尚未激活';
+        }
+      }else if(n.kind===1)reason='滑音候选';
+      else if(states[n.i]===1||flicks[n.i])reason='已在按住';
+      else if(!(raw(n)>0))reason='超出得分窗';
+      else reason=n.kind===2?'点滑起手':n.duration>0?'长按起手':'单点命中';
+      opts.trace(n,now,reason);
+    }
     if(!n)return;
     if(n.kind===1){
       if(!optimized)return;
@@ -8669,17 +8783,31 @@ function ageSeconds(ms){
   const seconds=Math.floor(ms/1000),ns=Math.round((ms-seconds*1000)*1e6);
   return f(f(seconds)+f(f(ns)/1e9));
 }
+function pickMode(dom,el,requested){
+  if(!dom.PointerEvent)return 'touch';
+  if(requested==='pointer')return 'pointer';
+  const touches='ontouchstart' in dom||'ontouchstart' in el||typeof dom.TouchEvent==='function';
+  if(!touches)return 'pointer';
+  if(requested==='touch')return 'touch';
+  const n=dom.navigator||{},ua=n.userAgent||'',platform=n.platform||'';
+  const appleMobile=/iPhone|iPad|iPod/.test(ua+' '+platform)||
+    (n.maxTouchPoints>1&&(/Macintosh/.test(ua)||/^Mac/.test(platform)));
+  const safari=(n.standalone===true||(/Safari\//.test(ua)&&/Version\//.test(ua)))&&
+    !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome\/|Chromium\/|DuckDuckGo/.test(ua);
+  return appleMobile&&safari?'touch':'pointer';
+}
 function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=>false,
                  clock=()=>performance.now(),timeOrigin=window.performance?.timeOrigin,
-                 onInput=null}){
+                 onInput=null,eager=()=>false,eventMode='auto'}){
   if(!el||typeof point!=='function'||typeof now!=='function'||typeof step!=='function')
     throw Error('缺少手动判定输入参数');
   const dom=el.ownerDocument?.defaultView||window;
   const active=new Map(),tracked=new Set(),listeners=[];
-  const pointer=!!dom.PointerEvent;
+  // Select a single touch stream for this session. iPadOS can send a desktop UA.
+  const pointer=pickMode(dom,el,eventMode)==='pointer';
   const origin=Number.isFinite(timeOrigin)?timeOrigin:Date.now()-clock();
-  const counts={samples:0,merged:0,history:0,terminal:0,cancelled:0,discarded:0,
-    steps:0,lastAgeMs:0,maxFingers:0};
+  const counts={samples:0,downs:0,merged:0,history:0,terminal:0,cancelled:0,discarded:0,
+    steps:0,lastAgeMs:0,maxFingers:0,earlyBatches:0};
   let previous=-Infinity,queue=[],reorder=false,disposed=false,epoch=0,lastTouch=-Infinity;
   const snapshot=()=>Array.from(active.values(),p=>({...p}));
   function listen(node,name,callback){
@@ -8687,8 +8815,10 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     node.addEventListener(name,callback,opt);
     listeners.push(()=>node.removeEventListener(name,callback,opt));
   }
-  function reset(t=now()){
+  function reset(t=now(),newRun=false){
     epoch++;
+    // Preserve telemetry across pause/resume, clear it on retry or a new seek.
+    if(newRun===true)for(const key of Object.keys(counts))counts[key]=0;
     const ids=Array.from(tracked);
     tracked.clear();active.clear();queue.length=0;reorder=false;
     previous=Number.isFinite(t)?f(t):-Infinity;
@@ -8721,8 +8851,20 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     if(last?.type===MOVE&&type===MOVE&&time<last.time)reorder=true;
     const e={type,id,time,x:f(p?.x||0),y:f(p?.y||0),w:p?.width,h:p?.height};
     queue.push(e);counts.samples++;
+    if(type===DOWN)counts.downs++;
     if(type===CANCEL)counts.cancelled++;
     return e;
+  }
+  // A transition also ends the preceding run of pointer moves. Submit that
+  // run and this transition immediately to avoid an extra frame of piano latency.
+  // Do not dispatch a frame-end tick here: another sample in this browser batch
+  // may still precede the current audio clock.
+  function transition(type){
+    if(type===MOVE||!eager()||!queue.length)return;
+    const time=now();
+    if(!Number.isFinite(time)||f(time)<previous)return;
+    counts.earlyBatches++;
+    drain(time,false);
   }
   function receive(type,id,event,source,at,coalesced=false){
     if(disposed||!isPlaying())return;
@@ -8730,11 +8872,11 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     if(event.cancelable)event.preventDefault();
     const time=stamp(event.timeStamp,at);
     if(type===CANCEL){
-      tracked.delete(id);append(type,id,time);return;
+      tracked.delete(id);append(type,id,time);transition(type);return;
     }
     const p=point(source);
     if(!p||!(p.width>0&&p.height>0)||!Number.isFinite(p.x+p.y)){
-      if(type!==DOWN){tracked.delete(id);append(CANCEL,id,time)}
+      if(type!==DOWN){tracked.delete(id);append(CANCEL,id,time);transition(CANCEL)}
       return;
     }
     if(type===DOWN){
@@ -8757,32 +8899,35 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
       if(last&&last.time===time&&last.x===f(p.x)&&last.y===f(p.y))return;
     }
     append(type,id,time,p);
+    transition(type);
     if(type===DOWN&&onInput)onInput(p,id);
   }
   function fromPointer(type,e){
-    if(type===DOWN&&e.button!=null&&e.button!==0)return;
+    if(type===DOWN&&e.pointerType!=='touch'&&e.button!=null&&e.button!==0)return;
     if(type===MOVE&&e.isTrusted&&e.pointerType==='mouse'&&e.buttons===0)type=CANCEL;
     receive(type,e.pointerId,e,e,clock(),type===MOVE);
   }
   function fromTouch(type,e){
     if(disposed||!isPlaying())return;
-    const at=lastTouch=clock(),changed=e.changedTouches;
+    const at=clock(),changed=e.changedTouches;
     if(type===CANCEL&&!changed?.length){
-      for(const id of tracked)receive(type,id,e,e,at);
+      for(const id of tracked)if(id!==-1)receive(type,id,e,e,at);
       return;
     }
     const token=epoch;
     for(let i=0;i<(changed?.length||0);i++){
       const t=changed[i];
       if(type===DOWN&&t.target&&t.target!==el&&!el.contains(t.target))continue;
+      if(type!==DOWN&&!tracked.has(t.identifier))continue;
+      lastTouch=at;
       receive(type,t.identifier,e,t,at);
       if(epoch!==token)break;
     }
   }
   function fromMouse(type,e){
-    if(e.button!==0&&type!==MOVE)return;
+    if(e.sourceCapabilities?.firesTouchEvents||e.button!==0&&type!==MOVE)return;
     const at=clock();
-    if(at-lastTouch<800)return;
+    if(type===DOWN&&at-lastTouch<800)return;
     if(type===MOVE&&e.buttons===0)type=CANCEL;
     receive(type,-1,e,e,at);
   }
@@ -8805,7 +8950,7 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     if(!tracked.size)return;
     const at=clock();
     for(const id of tracked)append(CANCEL,id,at);
-    tracked.clear();
+    tracked.clear();transition(CANCEL);
   });
   function moved(p,s){return !p||p.windowX!==s.x||p.windowY!==s.y}
   function apply(s,type){
@@ -8820,12 +8965,13 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     step(t,snapshot());
     for(const p of active.values()){p.down=0;p.moved=0}
   }
-  function update(time=now()){
+  function drain(time,frameEnd){
     if(disposed||!Number.isFinite(time))return;
     const current=f(time);
     if(current<previous)reset(current);
-    const token=epoch,at=clock();
+    const token=epoch;
     if(queue.length){
+      const at=clock();
       const events=queue;queue=[];
       // Histories for separate pointers can overlap. Only interleave runs
       // of moves with individually monotonic histories. Never move an older
@@ -8875,8 +9021,9 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
       }
     }
     // Native run_song also updates at frame end for held fingers and timeouts.
-    dispatch(current);
+    if(frameEnd)dispatch(current);
   }
+  function update(time=now()){drain(time,true)}
   return {reset,update,dispose,get contacts(){return snapshot()},
     get stats(){return {...counts,active:active.size,queued:queue.length,mode:pointer?'pointer':'touch'}}};
 }
@@ -8894,7 +9041,11 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
   let stats=score.snapshot(),lastEvent=null,practice=false;
   let hudLabel,hudLabelTime,hudRank,hudRankTime;
   const dpi=Math.fround(160*prefs.flickScale/100);
-  let w=0,h=0;
+  let w=0,h=0,lastDown='';
+  function trace(n,t,reason){
+    const ms=n?Math.round((t-n.target)*1000):0;
+    lastDown=reason+(n?'  #'+(n.i+1)+'  '+(ms>0?'+':'')+ms+' ms':'');
+  }
   function onEvent(e){
     if(e.type==='sound'){audio.requestKeys(e.noteIndex,e.time);return}
     if(e.type==='holdStarted'){
@@ -8916,10 +9067,11 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
   }
   const judge=window.DE2Judge.create(chart,{
     speed:prefs.speed,difference:prefs.difference,scale:1,densityDpi:dpi,
-    judgeOffset:prefs.judgeOffset/1000,optimized:prefs.optimized
+    judgeOffset:prefs.judgeOffset/1000,optimized:prefs.optimized,trace:prefs.debug?trace:null
   },onEvent);
   const input=window.DE2Input.create({
     el,point:e=>fs.point(e),now:()=>audio.time,
+    eventMode:prefs.eventMode||'auto',eager:()=>audio.playing&&!audio.returning,
     // On resuming a held note, restore contacts during the frozen second.
     // The judge only sees them after the clock restarts.
     step:(t,contacts)=>{if(!audio.returning)judge.step(t,contacts)},isPlaying,onPause,
@@ -8928,14 +9080,17 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
   function resize(){
     const width=viewport.clientWidth,height=viewport.clientHeight;
     if(!(width&&height))return;
-    if(w&&h&&(Math.abs(width-w)>2||Math.abs(height-h)>2))input.reset(audio.time);
+    // Do not break a held finger when Safari's chrome changes the viewport.
+    // Reserve resets for a rotation or a switch to a substantially different stage.
+    if(w&&h&&(Math.abs(width/w-1)>.25||Math.abs(height/h-1)>.25||
+       (w>h*1.1&&height>width*1.1)||(h>w*1.1&&width>height*1.1)))input.reset(audio.time);
     w=width;h=height;
     judge.setScale(window.DE2Input.scale(w,h,prefs.responsive),dpi);
   }
   function reset(time=-2){
     practice=time>0;
-    input.reset(time);
-    hits.length=0;lastEvent=null;
+    input.reset(time,true);
+    hits.length=0;lastEvent=null;lastDown='';
     hudLabel=null;hudLabelTime=-Infinity;hudRank=2;hudRankTime=Math.max(0,time);
     score.reset();stats=score.snapshot();judge.reset(time);
   }
@@ -8945,12 +9100,12 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
   }
   function view(){
     return {...stats,practice,hudLabel,hudLabelTime,hudRank,hudRankTime,hits,active:judge.active,states:judge.states,holdTimes:judge.holdTimes,
-      debug:prefs.debug?{last:lastEvent,contacts:input.contacts,stats:input.stats,w,h,offset:prefs.judgeOffset,
+      debug:prefs.debug?{last:lastEvent,lastDown,contacts:input.contacts,stats:input.stats,w,h,offset:prefs.judgeOffset,
         threshold:dpi*.16,optimized:prefs.optimized}:null};
   }
   resize();reset();
   return {reset,resize,update,view,clearTouches:input.reset,dispose:input.dispose,
-    get stats(){return stats},get hasHold(){return judge.states.includes(1)},get practice(){return practice}};
+    get inputStats(){return input.stats},get stats(){return stats},get hasHold(){return judge.states.includes(1)},get practice(){return practice}};
 }
 window.DE2Manual=Object.freeze({create});
 })();
@@ -9281,7 +9436,7 @@ window.DE2Result=Object.freeze({show,hide,skip,resize:layout,get visible(){retur
 'use strict';
 const $=id=>document.getElementById(id),q=s=>document.querySelector(s);
 const txt=(id,s)=>{const el=$(id);if(el.textContent!==String(s))el.textContent=s};
-const show=(id,v=true)=>{$(id).hidden=!v};
+const show=(id,v=true)=>{const el=$(id);if(el.hidden===!!v)el.hidden=!v};
 const click=(id,f)=>$(id).addEventListener('click',f);
 const unit=t=>Math.max(0,Math.min(1,t));
 const clock=t=>{const v=Math.floor(Math.max(0,t));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
@@ -9300,10 +9455,11 @@ function toast(value){
   toastTimer=setTimeout(()=>show(id,false),4600);
 }
 if(!A||!V||!R||!S||!window.DE2Fullscreen||!window.DE2Manual||!window.DE2Judge||!window.DE2Input){toast('播放器未能初始化，请在支持 JavaScript 的新版浏览器中打开。');return}
+const isPad=/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1);
 const defaults={speed:6,sudden:0,optimized:false,judgeOffset:0,flickScale:100,debug:false,music:100,piano:100,responsive:true,difference:true,
-  distinct:true,warnings:true,effects:true,resolution:'auto',compat:false};
+  distinct:true,warnings:true,effects:true,quality:isPad?'2':'1',resolution:'auto',compat:false,eventMode:'auto',monitor:false};
 const settingKey='de2web.options.1',prefs={...defaults};
-const judgementFields=['speed','optimized','responsive','difference','flickScale','judgeOffset','debug'];
+const judgementFields=['speed','optimized','responsive','difference','flickScale','judgeOffset','debug','eventMode'];
 function fill(el){
   el.style.setProperty('--fill',100*unit((+el.value- +el.min)/(+el.max- +el.min||1))+'%');
 }
@@ -9322,7 +9478,8 @@ function changeSettings(save=true){
   A.volume(prefs.music/100,prefs.piano/100);
   if(!save||!changed.length)return;
   try{localStorage.setItem(settingKey,JSON.stringify(prefs))}catch{}
-  if(!visual?.ready||changed.every(k=>['music','piano','compat'].includes(k)))return;
+  if(changed.includes('monitor'))clearMeter();
+  if(!visual?.ready||changed.every(k=>['music','piano','compat','monitor'].includes(k)))return;
   if(phase==='ended')home(false);
   if(manual&&changed.some(k=>judgementFields.includes(k))){
     if(running())return;
@@ -9532,7 +9689,7 @@ function showEffect(){
     }catch(e){endPreview();toast(e)}
   }
   try{
-    visual.prepare({notes:[n]},{effects:prefs.effects});
+    visual.prepare({notes:[n]},{effects:prefs.effects,quality:+prefs.quality});
     visual.resize(800,450);paint(start);
   }catch(e){endPreview();toast(e)}
 }
@@ -9622,7 +9779,7 @@ fs=new window.DE2Fullscreen({stage,viewport,onResize:resize,onChange(){
 function prepare(){
   if(!visual?.ready||$('canvas').parentNode!==viewport)return;
   const {speed,responsive,difference,effects,distinct,sudden,warnings}=prefs;
-  opening=visual.prepare(A.chart,{speed,responsive,difference,effects,distinct,sudden:sudden/100,warnings});
+  opening=visual.prepare(A.chart,{speed,responsive,difference,effects,distinct,sudden:sudden/100,warnings,quality:+prefs.quality});
   buttons();resize();
 }
 function resize(){
@@ -9633,7 +9790,7 @@ function resize(){
   viewport.classList.toggle('tiny',h<218||w<360);
   if(R.visible)R.resize?.();
   if(!visual?.ready||$('canvas').parentNode!==viewport)return;
-  const cap=prefs.resolution==='auto'?1600:prefs.resolution==='native'?Infinity:+prefs.resolution;
+  const cap=prefs.resolution==='auto'?[1600,1280,960][+prefs.quality]:prefs.resolution==='native'?Infinity:+prefs.resolution;
   const scale=Math.min(window.devicePixelRatio||1,cap/Math.max(w,h),4096/Math.max(w,h));
   visual.resize(w*scale,h*scale);manual?.resize();
   if(!A.playing)render();
@@ -9664,6 +9821,23 @@ function pauseInfo(){
   track.setAttribute('aria-valuetext',clock(t)+' / '+clock(d));
   q('#track i').style.width=ratio*100+'%';
 }
+// Only the inspector and the off-stage seek bar use a lower update frequency.
+let clockPaint=-Infinity,meterStart=0,meterPrev=0,meterCount=0,meterMax=0;
+function clearMeter(){
+  meterStart=meterPrev=meterCount=meterMax=0;show('meter',false);
+}
+function observeFrame(at){
+  if(!meterStart){meterStart=meterPrev=at;return}
+  const dt=at-meterPrev;
+  if(dt<=0)return;
+  meterPrev=at;meterMax=Math.max(meterMax,dt);meterCount++;
+  if(at-meterStart<550)return;
+  const info=manual?.inputStats;
+  let label=Math.round(1000*meterCount/(at-meterStart))+' FPS   最长帧 '+Math.round(meterMax)+' ms';
+  if(info&&!prefs.debug)label+='\n'+(info.mode==='touch'?'Touch':'Pointer')+'   落指 '+info.downs+'   取消 '+info.cancelled;
+  txt('meter',label);show('meter');
+  meterStart=at;meterCount=meterMax=0;
+}
 function render(){
   if(!visual?.ready||$('canvas').parentNode!==viewport||phase==='ended')return;
   const c=A.chart,t=A.pending&&!A.time?-2:A.time;
@@ -9677,15 +9851,20 @@ function render(){
     toast('绘制失败 · '+(error.message||error));return;
   }
   if(!$('pauseLayer').hidden)pauseInfo();
-  syncClock();
+  if(!A.playing)syncClock();
+  else if(!fs.active){
+    const at=performance.now();
+    if(at-clockPaint>=100){clockPaint=at;syncClock()}
+  }
   if(!A.pending){
     const label=A.returning?'请按住长按音符':A.playing&&t<0?'准备　'+Math.ceil(-t):
       gesture?.seek&&gesture.target===hud?clock(t)+' / '+clock(A.duration):'';
     txt('preroll',label);show('preroll',!!label);
   }
 }
-function stopFrames(){if(frame)cancelAnimationFrame(frame);frame=0}
-function loop(){
+function stopFrames(){if(frame)cancelAnimationFrame(frame);frame=0;clockPaint=-Infinity;clearMeter()}
+function loop(stamp){
+  if(prefs.monitor&&stamp!==undefined)observeFrame(stamp);
   frame=0;render();
   if(phase==='playing'&&A.playing)frame=requestAnimationFrame(loop);
 }
