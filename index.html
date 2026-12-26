@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; font-src data:; base-uri 'none'; form-action 'none'">
-<title>De2 Web · v0.4.1</title>
+<title>De2 Web · v0.5.0</title>
 <style>:root{color-scheme:dark;--muted:#b2aabc;--border:#3c3545;--gold:#f4c989;--fg:#f2eff6;--panel:#1c1921;--control:#2b2632;--edge:#544b5e;--thin:#3a3443;--serif:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;background:#111015;color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Arial,"Liberation Sans",sans-serif;font-synthesis:none;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -406,7 +406,17 @@ button .ic:first-child:not(:last-child){margin-right:7px}
 #resultLayer #resultActions button:active i{background-image:var(--rs-down);transform:scale(.92)}
 #resultLayer #resultActions button:active i:after{filter:brightness(.23)}
 #resultLayer button:focus-visible{outline:2px solid #fff2ce}
-</style></head>
+</style><style>
+.rule-info{border-top:1px solid var(--border);margin:4px 0 0;padding-top:6px}
+.rule-info .note{margin:0 0 4px}
+#judgeBest,#soundRule.warn{color:var(--gold)}
+#judgeBest{margin-top:6px;font-size:13px;font-variant-numeric:tabular-nums}
+#calibrationGroup{width:auto;min-width:112px}
+#calibration .row{margin-bottom:9px}
+#calibration .tune+.tune{margin-top:9px}
+#calibration .note:last-child{margin-bottom:3px}
+</style>
+</head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="i-score" viewBox="0 0 24 24"><path d="M4 7h7M4 11h5M4 15h3M13 17V4c3 0 3 3 7 3v4c-4 0-4-3-7-3"/><ellipse cx="10" cy="18" rx="3.2" ry="2.4" transform="rotate(-22 10 18)"/></symbol>
@@ -429,7 +439,7 @@ button .ic:first-child:not(:last-child){margin-right:7px}
 </defs></svg>
 <main id="home">
  <header class="app-header">
-  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 44"><g fill="none" stroke="currentColor" stroke-width="1.35"><path d="M20 2 38 22 20 42 2 22ZM20 8 32 22 20 36 8 22Z"/><path d="M14 19v10m6-17v20m6-16v9" stroke-width="2.3"/></g><path fill="currentColor" d="M32 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6"/></svg><h1>De2 Web</h1><span class="version">v0.4.1</span></div>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 40 44"><g fill="none" stroke="currentColor" stroke-width="1.35"><path d="M20 2 38 22 20 42 2 22ZM20 8 32 22 20 36 8 22Z"/><path d="M14 19v10m6-17v20m6-16v9" stroke-width="2.3"/></g><path fill="currentColor" d="M32 0q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6"/></svg><h1>De2 Web</h1><span class="version">v0.5.0</span></div>
   <nav class="imports" aria-label="文件导入">
    <button id="helpBtn" class="icon" aria-label="使用说明" title="使用说明"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg></button>
    <button id="skinBtn"><svg class="ic" aria-hidden="true"><use href="#i-skin"/></svg><span id="skinLabel">导入皮肤</span></button>
@@ -520,10 +530,15 @@ button .ic:first-child:not(:last-child){margin-right:7px}
   </section>
   <aside class="settings" id="settings" aria-label="演奏设置">
    <details open><summary>演奏设置</summary><div class="section-content">
-     <div class="tune"><div class="slider-label"><label for="speed">音符流速</label><output for="speed"></output></div><div class="slider"><button data-adjust="speed" data-by="-0.1" title="调整音符流速" aria-label="降低音符流速">−</button><input id="speed" type="range" min="1" max="12" step=".1" aria-label="音符流速"><button data-adjust="speed" data-by="0.1" title="调整音符流速" aria-label="增加音符流速">+</button></div></div>
+     <div class="tune"><div class="slider-label"><label for="speed">音符流速</label><output for="speed"></output></div><div class="slider"><button data-adjust="speed" data-by="-0.1" title="调整音符流速" aria-label="降低音符流速">−</button><input id="speed" type="range" min="0.5" max="9.5" step=".1" aria-label="音符流速"><button data-adjust="speed" data-by="0.1" title="调整音符流速" aria-label="增加音符流速">+</button></div></div>
      <div class="tune"><div class="slider-label"><label for="sudden">上隐</label><output for="sudden"></output></div><div class="slider"><input id="sudden" type="range" min="0" max="90" step="1" aria-label="上隐"></div></div>
      <label class="switch-row">应用单个音符的速度<input id="difference" type="checkbox"></label>
      <label class="switch-row">显示变速提示<input id="warnings" type="checkbox"></label>
+     <div class="rule-info">
+      <label class="switch-row">Hold 判定调整<input type="checkbox" id="optimized" aria-describedby="judgeRule"></label>
+      <p class="note" id="judgeRule"></p>
+      <p id="judgeBest" hidden></p>
+     </div>
    </div></details>
    <details open><summary>皮肤与画面</summary><div class="section-content">
     <div class="skin-row"><select id="theme" aria-label="主题皮肤" disabled><option value="">尚未导入皮肤</option></select><button id="mix" disabled><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>混搭</button></div>
@@ -533,12 +548,31 @@ button .ic:first-child:not(:last-child){margin-right:7px}
     <label class="switch-row">区分有无琴音的音符<input id="distinct" type="checkbox"></label>
     <label class="switch-row">依装置比例延展操作范围<input id="responsive" type="checkbox"></label>
    </div></details>
+   <details id="calibration"><summary>延迟校正</summary><div class="section-content">
+    <label class="row">当前使用组<select id="calibrationGroup"><option value="0">设定组 1</option><option value="1">设定组 2</option><option value="2">设定组 3</option></select></label>
+    <div class="tune">
+     <div class="slider-label"><label for="audioOffset">音讯延迟</label><output for="audioOffset"></output></div>
+     <div class="slider">
+      <button data-adjust="audioOffset" data-by="-10" aria-label="减少音讯延迟 10 毫秒">−</button>
+      <input id="audioOffset" type="range" min="-50" max="990" step="10" aria-label="音讯延迟">
+      <button data-adjust="audioOffset" data-by="10" aria-label="增加音讯延迟 10 毫秒">+</button>
+     </div>
+    </div>
+    <p class="note">增大时，画面和判定相对背景音乐一起推迟。</p>
+    <div class="tune">
+     <div class="slider-label"><label for="judgeOffset">触控判定</label><output for="judgeOffset"></output></div>
+     <div class="slider">
+      <button data-adjust="judgeOffset" data-by="-5" aria-label="减少触控判定 5 毫秒">−</button>
+      <input id="judgeOffset" type="range" min="-100" max="100" step="5" aria-label="触控判定">
+      <button data-adjust="judgeOffset" data-by="5" aria-label="增加触控判定 5 毫秒">+</button>
+     </div>
+    </div>
+    <p class="note">只调整判定时机。SLOW 偏多可增大，FAST 偏多可减小。</p>
+    <label class="switch-row">始终开启弹奏音效<input id="keepKeys" type="checkbox" aria-describedby="soundRule"></label>
+    <p class="note" id="soundRule"></p>
+   </div></details>
    <details><summary>手动判定</summary><div class="section-content">
-    <label class="field">触控方式<select id="eventMode"><option value="auto">自动 · Safari 优先多点触控</option><option value="touch">Touch · 多点触控</option><option value="pointer">Pointer · 指针事件</option></select></label>
-    <label class="switch-row">判定调整<input type="checkbox" id="optimized"></label>
-    <p class="note">调整滑音与单点抢判、长按占位和短于 50 ms 的长按结算。</p>
-    <div class="tune"><div class="slider-label"><label for="judgeOffset">判定偏移</label><output for="judgeOffset"></output></div><div class="slider"><button data-adjust="judgeOffset" data-by="-1" title="调整判定偏移" aria-label="降低判定偏移">−</button><input id="judgeOffset" type="range" min="-250" max="250" step="1" aria-label="判定偏移"><button data-adjust="judgeOffset" data-by="1" title="调整判定偏移" aria-label="增加判定偏移">+</button></div></div>
-    <p class="note">经常打出 SLOW 时可适当增加，FAST 较多时可减小。</p>
+    <label class="field">触控方式<select id="eventMode"><option value="auto">自动 · 优先使用触控历史</option><option value="touch">Touch · 多点触控</option><option value="pointer">Pointer · 指针事件</option></select></label>
     <div class="tune"><div class="slider-label"><label for="flickScale">点滑距离</label><output for="flickScale"></output></div><div class="slider"><button data-adjust="flickScale" data-by="-5" title="调整点滑距离" aria-label="降低点滑距离">−</button><input id="flickScale" type="range" min="50" max="200" step="5" aria-label="点滑距离"><button data-adjust="flickScale" data-by="5" title="调整点滑距离" aria-label="增加点滑距离">+</button></div></div>
     <p class="note" id="distanceNote"></p>
     <label class="switch-row">显示判定调试信息<input type="checkbox" id="debug"></label>
@@ -549,6 +583,8 @@ button .ic:first-child:not(:last-child){margin-right:7px}
     <p id="musicName" class="note"></p>
    </div></details>
    <details><summary>其他设置</summary><div class="section-content">
+    <label class="switch-row">判定调整<input type="checkbox" id="optimizedOther" aria-describedby="otherRule"></label>
+    <p class="note" id="otherRule">与演奏设置中的「Hold 判定调整」同步。</p>
     <label class="field">渲染分辨率<select id="resolution"><option value="auto">自动</option><option value="960">省电 · 960 px</option><option value="1280">标准 · 1280 px</option><option value="1920">高清 · 1920 px</option><option value="native">原始像素</option></select></label>
     <label class="switch-row">显示帧率与触控统计<input type="checkbox" id="monitor"></label>
     <label class="switch-row">兼容全屏<input type="checkbox" id="compat"></label>
@@ -592,10 +628,17 @@ button .ic:first-child:not(:last-child){margin-right:7px}
     <p>手动模式下，按音符的横向位置点击，滑音可提前接住，长按允许换指。点滑要用同一根手指在 200 ms 内滑出足够距离，方向不限。点击右上角的暂停图标可暂停。</p>
     <p>长按暂停后，继续时有一秒时间将手指放回。手动演奏中拖动进度条会清空判定并进入片段练习，按全谱计算达成率。点重来回到完整演奏。</p>
     <p>自动模式下，点击画面可暂停。演奏结束后点击结算画面可跳过动画。外接键盘可用空格播放或暂停，F 切换全屏。</p>
+    <h3>Hold 判定调整</h3>
+    <p>「演奏设置」中的 Hold 判定调整和「其他设置」中的判定调整是同一个开关。默认关闭。开启后，新落指会跳过已经按住的长按，短于 50 ms 的普通长按和滑动长按在接住时直接结算。恰好 50 ms 仍走普通流程。</p>
+    <p>开启后，若落指先选中滑音，会再找时间更早且仍可得分的单点或点滑。常规长按允许换指，头部判定时刻过后 300 ms 才开始检查松手。这个开关不会改变普通单点的满判时间窗。</p>
+    <p>两种模式各自保留本谱的手动最佳成绩。自动演奏与片段练习不计入。若浏览器禁止本地存储，记录只保留到页面关闭或刷新。</p>
+    <h3>延迟校正</h3>
+    <p>三组设定分别记住音讯延迟与触控判定，可给扬声器和耳机分开设置。调节音讯延迟让画面跟上背景音乐，再用触控判定修正早晚。没有背景音乐且琴音被静音时，可开启「始终开启弹奏音效」。</p>
     <h3>手动判定与性能</h3>
     <p>iPad 默认使用流畅模式。若曾指定渲染分辨率，切回「自动」可跟随画面模式。关闭动态背景仍会显示判定线和打击特效。</p>
     <p>遇到漏判时，可在「其他设置」打开帧率与触控统计。每按下一根手指，落指次数会加一。取消次数记录浏览器或页面中断的触点。</p>
-    <p>在「手动判定」打开调试，可查看最近一次落指选中的音符和时间差。负数表示偏早。滑音与点滑的起手信息不代表最终判定。</p>
+    <p>在「手动判定」打开调试，可查看最近落指的候选、回查结果与时间差。负数表示偏早。滑音与点滑的起手信息不代表最终判定。</p>
+    <p>自动模式优先读取浏览器提供的触控历史。在较早的 iPad Safari 上会使用 Touch。若快速滑动时漏判，可分别试用 Touch 和 Pointer。</p>
     <h3>本地文件</h3>
     <p>支持内嵌音源的 DNT，也可单独选择 MP3、OGG、WAV、M4A 等音源。没有背景音乐时仍可演奏带琴音的音符。文件仅在本地读取，刷新页面后需重新选择。</p>
     <button id="clearProject" class="secondary">清空谱面与音源</button>
@@ -1063,7 +1106,7 @@ class DE2Fullscreen {
 window.DE2Fullscreen = DE2Fullscreen;
 })();
 </script>
-<script>/* De2 Web v0.4 · WebGL stage and local skin reader, adapted from DeenotePE 1.2.1. */
+<script>/* De2 Web v0.5 · WebGL stage and local skin reader, adapted from DeenotePE 1.2.1. */
 (() => {
 'use strict';
  const dict={"presets":[["初始",0,0,0,0],["曙光",1,1,1,0],["细雨",2,2,8,0],["夜海",3,3,2,0],["烟火",4,4,3,0],["阴雨",5,5,9,2],["万圣夜",6,6,10,0],["DEEMO",7,7,4,3],["cyTus",8,8,11,1],["深海",9,9,5,0],["海韵",10,10,12,0],["奇境冒险",11,11,13,0],["重生",12,12,14,4],["骤雨",13,13,6,0],["阳光漫步",14,14,15,0],["星空",15,15,7,2],["狂岚",16,16,16,0],["天光绽放",17,17,17,0],["Rotaeno",18,18,18,0],["Rizline",19,19,19,3]],"rows":[[[0,[0,3,17],"初始/夜海/天光绽放"],[1,[1,9],"曙光/深海"],[2,[2],"细雨"],[4,[4,5,6,13],"烟火/阴雨/万圣夜/骤雨"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[12,[12,15],"重生/星空"],[14,[14],"阳光漫步"],[16,[16],"狂岚"],[18,[18],"Rotaeno"],[19,[19],"Rizline"]],[[0,[0,1,3],"初始/曙光/夜海"],[2,[2],"细雨"],[4,[4],"烟火"],[5,[5],"阴雨"],[6,[6],"万圣夜"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[9,[9],"深海"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[12,[12],"重生"],[13,[13],"骤雨"],[14,[14],"阳光漫步"],[15,[15],"星空"],[16,[16],"狂岚"],[17,[17,18],"天光绽放/Rotaeno"],[19,[19],"Rizline"]],[[0,[0],"初始"],[1,[1],"曙光"],[8,[8],"细雨"],[2,[2],"夜海"],[3,[3],"烟火"],[9,[9],"阴雨"],[10,[10],"万圣夜"],[4,[4],"DEEMO"],[11,[11],"cyTus"],[5,[5],"深海"],[12,[12],"海韵"],[13,[13],"奇境冒险"],[14,[14],"重生"],[6,[6],"骤雨"],[15,[15],"阳光漫步"],[7,[7],"星空"],[16,[16],"狂岚"],[17,[17],"天光绽放"],[18,[18],"Rotaeno"],[19,[19],"Rizline"]],[[0,[0],"初始/曙光/细雨/夜海/烟火/万圣夜/深海/海韵/奇境冒险/骤雨/阳光漫步/狂岚/天光绽放/Rotaeno"],[2,[2],"阴雨/星空"],[3,[3],"DEEMO/Rizline"],[1,[1],"cyTus"],[4,[4],"重生"]]],"files":{"background":[["a0aea29258a1a443d5c00a36248b16079bf4e95abc760e7039d74852cccc710f",527309,3118359127,590736],["ab775fdfb88bbf5e7d641519a3b63b93909aaf5597948c697e696f5d9c0521dc",292695,2357906781,319468],["1ae65ef739ef8b467c1dccea70b7d2009c748b440a1a638444ad82f75e13d034",574920,953573398,619032],["4e68bf849b9120597ba56c2bcea4a43dc9491565f732686af8487bcf3abf9bb7",1618196,1400706337,1741264],["41af1fb714c9b9af81abda01c4e943c0ff9b502bd5ad751d79de58b1d799a52a",315336,1730857159,348984],["3ed075b0b6d927775c169ee7487d003bbda482d26278c0ed13e339187f2cf25e",527043,1377609078,549596],["1115c594cb590d861dcb20a7ddade102c5112842cf0481b68acde33f542f3229",747696,3847268670,817688],["4e44f8cf8549b0f0edf18f7d3def3f83c260299fdcf8c3b1421fd59bf994f93c",2208054,2630196350,2257608],["451c72b1814bb558f4640279515610f93cf7ef6be3304aa2ef1f16f2fb085066",862816,2133575791,922120],["773e6145c689b74250aacb9524dfb2b525a0247a93335ae11aa054ac16b6ef0e",134244,1175118549,147416],["2dfb04a6aa2674bc6f3fbc4342e63c969e95ed17e87c66e9906dcfe2961cfdbf",2567020,1782867752,2886308],["8e1e1f6fb05b2be6ff1338028eaccbfe4ca9a0c1b604b43e7c3767a90005ba84",166281,3673307663,196896],["bdbdad7c0b30bdbc84ca9803253ff63262ce11e466cdc50c7f019c4978d2f758",2855798,2823259552,3071436],["a0e3f530e36e5f62066ba2d15febe88a11b439b6c96d5fa6c3dbaf608d86e7d4",3601857,3847943072,10856244],["055804d945b6fe37aa959f494bcd649decfc6e1eeef9a1882b80577d579ae34e",1057726,495334604,1199792],["b47ec1937c8d4fc22c8be3f07de38f8ae641fc133b0a236f8cf60ccf0c973ef0",2231022,2592809063,2321388],["abe9316edcccbb33f6ceac229508956374cf2ac5e102d07a42c340e3b0984eab",3196336,3179608010,3575980],["4ef76e3aed0e64ec3911074018b0fd09c01d93caef2b5effabf74c8ca0e3c533",3755288,57260730,4132920],["7b79aa017589e735bcfacf51060edd8d1fcb071599656902b56ee62615364217",1840112,235976848,2202536],["e3c7c0594cba692374d1551ad4e0723375c4babbacc14546c887d76896c17102",31364,1219656071,66324]],"judge":[["b639f7c2ce060d6d477b4307ea874ef00f80b10397247bd4419ed7d7697b99da",219545,1984517424,224904],["dad5bf8bb7c1ab1da07220321d884a362b2ece409446399547142edc3933f862",317533,1182290269,322180],["e6e8a9507b21125869f5b79b5c0fd15116d75bd3e122b6d4c3113b23aacdbc40",128577,298561323,133964],["2960999cd41cc708abf6f25ca868ff4d994f35ae2ba0bca37a8d692027086ddd",102217,3156318627,107836],["61c7e3517f5ea54858baf0c14aa672a689cc50009cf54b9aa2b511f0800207f2",143989,3936204216,149732]],"note":[["cb6f1bd0b2c24d0dca7d2bfd7b4fa4c119e7465fb6b819aca94bbbeb965dfa5c",127341,668663856,129212],["a66626e6188f9aa82000f79de4f2a89030014175576f9399bd4d66f5546c1a0f",69043,167867670,70508],["c0a78d9a0899cf634ccbdc81de977c22e5a90d5e7a185148339d1afed0373ec7",75131,651849960,76428],["cb6f1bd0b2c24d0dca7d2bfd7b4fa4c119e7465fb6b819aca94bbbeb965dfa5c",127341,668663856,129212],["d936876a19c3e63df21c79d7a8de83230a644df71668e0095fa508ca5a569719",127346,3582245417,129211],["d936876a19c3e63df21c79d7a8de83230a644df71668e0095fa508ca5a569719",127346,3582245417,129211],["d936876a19c3e63df21c79d7a8de83230a644df71668e0095fa508ca5a569719",127346,3582245417,129211],["6321da5c14417233c46a16b53f31ae66ed76336cefeb603899c82fa429ad37b3",106979,3759453589,108975],["f8b03b1d6c8eacad3bcec70bf05a16a9fdbbd1c4e874db81614940c3babd6fb1",42569,911607242,44330],["a66626e6188f9aa82000f79de4f2a89030014175576f9399bd4d66f5546c1a0f",69043,167867670,70508],["af52f9344583b992d13c2928875b73826db9ddc145ae73f24ed4bc96cb607b67",65521,1048981082,66963],["b6bf07d58df6a89a5460b73f0f6e3db207ec4eff8eb1810b81e916e13bda7b07",46423,692493979,48045],["d936876a19c3e63df21c79d7a8de83230a644df71668e0095fa508ca5a569719",127346,3582245417,129211],["d936876a19c3e63df21c79d7a8de83230a644df71668e0095fa508ca5a569719",127346,3582245417,129211],["f696a8de7a1da155a57d45da39403b7425d078c6d61bb674a93ad973c05764a7",134167,3243080315,136199],["d936876a19c3e63df21c79d7a8de83230a644df71668e0095fa508ca5a569719",127346,3582245417,129211],["c3f4485c2855d3ae00e432ca534dc238b6256d6df8341f204ed1dea0c3d42fd4",64649,1684126577,66031],["cb6f1bd0b2c24d0dca7d2bfd7b4fa4c119e7465fb6b819aca94bbbeb965dfa5c",127341,668663856,129212],["3f18d8c6b8bd967bb91d028d048cc916ffd1e3507c6904a094481d1e6a29af31",173338,3849575757,175993],["aaa516c16e1fbef92e3f5b28ebd6878a8a3b40114c1cd2baa667e52475d9f41d",38934,3265839892,40390]],"board":[["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["4a13ba0f6eecf172a492f55f9f00d2f8dd3390140a66b6865080388fa1001dd9",442343,123654540,450513],["d6d157911b10e7436e2a4698fa6fd07cf467c34309aacc48b83d436478d59121",1771,3526452664,4805],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["a684f3eff5bfd05f396fd4e6d442c3b60aa0aecab02dda199f723d573d692560",508227,2032088896,515985],["946c469a4b3ec552c62cc18e89e59519e7baf0ef34271d6b8fe18c3b8c82cbde",508231,441824328,515989],["442cd68d4c2f213b7ca7e181893e05b36ebba1c85a8307e1e78408b63b66a7b4",123437,3152322407,128649],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["442cd68d4c2f213b7ca7e181893e05b36ebba1c85a8307e1e78408b63b66a7b4",123437,3152322407,128649],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["0f4a4c15563314a28e0ebe1c9a7ab66e757cb466e91bcf406aaea66f8183d680",508217,3701789941,515993],["91acaa195db3b3571a46dd2a4207242134158f6aaf9a223b5a5748dcffce38c8",444719,4214199875,451638]],"effect":[["d13feac7d0c079ee8d24a73e9137ab9c8786d23df115571c16b30631d3df7ada",497466,2581449844,577236],["d13feac7d0c079ee8d24a73e9137ab9c8786d23df115571c16b30631d3df7ada",497466,2581449844,577236],["0bcfecf3021b7634808444d8c6596347c85b3081eba972704bf890bfa7a8ccf3",714194,172798613,941720],["d13feac7d0c079ee8d24a73e9137ab9c8786d23df115571c16b30631d3df7ada",497466,2581449844,577236],["afb075d89d21edd6e75cbf1ef89bd1fca342bd87eb410e39c73e40cdb970ef31",601088,3693366792,681760],["8d5b9ebba91beb5162c1b8310d1118aa57e76fdb3fc3c6f7101a3c2cb8b8a01b",497529,1702969199,577236],["9d663a6aad860bfba48926cd3f914d41e6bb2df96a47dc21d772d36e9041bcb8",730474,3112255666,841084],["f2becca049c35f06b06556382baad84b28619e08eacaf07c7f04ccbf0e3877c9",472894,2263892157,548700],["47cdc90b8267ed1d076a9f3e0f6b38bf1f5bc10b9deb422c89eb488cc41951b4",406214,2828509378,517844],["64b367f7e11486e2a1ac3bc0bc55c43e7451b830a388555add4f5860dcedd83e",497432,2115796596,577236],["ad9912cf7295b56d7de8a63f90e799e215bdcb55f2d49d39c79211624ab0a23a",495712,2384596995,577236],["274360bc0a6c0d7b1f0e797333357fcc491b9a275fa23fc3a9443db6d16105fa",587853,295783601,671736],["60a524e4ae1636b742caaf43b41973bbcbe6770b2ee4d8f5f3abe76265f9906a",765252,637053242,883024],["c3786937eb3a96d40fdcae06b36e35feda593ca5b4f6cdd8cb9652841d760250",516537,2263119603,603972],["3d96a9150a8a6d86ffa27204278826a5e5ed3c0ed4d469b5fd270abcd72209ca",495770,4186883784,577236],["3365062dc4cd3d10cf94e60442c1190a2d5b82069407edb18b77ddf8857cc858",730773,1655992355,841080],["7c4fcf7d7f26a22cee37c43ebfc400a213fbaee72df8d06d9ae668a4e196a977",497565,1313853481,577232],["cfd3dea6d5fe532c8d2be16154d7bcd4fcdb3dca27856731ae6d25dc0f4c8a9e",801988,981613436,893012],["cfd3dea6d5fe532c8d2be16154d7bcd4fcdb3dca27856731ae6d25dc0f4c8a9e",801988,981613436,893012],["7727936209ba316af9c95f9290b9b4874141376a606670c0549fc61854554189",75223,4000639586,155372]],"hud":[["9b4438df77c45002829e3c1f21a88d520a714660856e5ca10407d53ac7411f3f",776955,1171389093,1725990]]},"types":[[[[0,[0,3,17,18],"初始/夜海/天光绽放/Rotaeno"],[1,[1,9],"曙光/深海"],[2,[2],"细雨"],[4,[4,5,6,12,13,15],"烟火/阴雨/万圣夜/重生/骤雨/星空"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[14,[14],"阳光漫步"],[16,[16],"狂岚"],[19,[19],"Rizline"]],[[0,[0,3,17,18],"初始/夜海/天光绽放/Rotaeno"],[1,[1,9],"曙光/深海"],[2,[2],"细雨"],[4,[4,5,6,12,13,15],"烟火/阴雨/万圣夜/重生/骤雨/星空"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[14,[14],"阳光漫步"],[16,[16],"狂岚"],[19,[19],"Rizline"]],[[0,[0,3,17,18],"初始/夜海/天光绽放/Rotaeno"],[1,[1,9],"曙光/深海"],[2,[2],"细雨"],[4,[4,5,6,12,13,15],"烟火/阴雨/万圣夜/重生/骤雨/星空"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[14,[14],"阳光漫步"],[16,[16],"狂岚"],[19,[19],"Rizline"]],[[0,[0,3,17,18],"初始/夜海/天光绽放/Rotaeno"],[1,[1,9],"曙光/深海"],[2,[2],"细雨"],[4,[4,5,6,13],"烟火/阴雨/万圣夜/骤雨"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[12,[12,15],"重生/星空"],[14,[14],"阳光漫步"],[16,[16],"狂岚"],[19,[19],"Rizline"]],[[0,[0,3,7,17],"初始/夜海/DEEMO/天光绽放"],[1,[1,9],"曙光/深海"],[2,[2],"细雨"],[4,[4,5,6,12,13,15],"烟火/阴雨/万圣夜/重生/骤雨/星空"],[8,[8],"cyTus"],[10,[10,14],"海韵/阳光漫步"],[11,[11,18],"奇境冒险/Rotaeno"],[16,[16],"狂岚"],[19,[19],"Rizline"]]],[[[0,[0,1,3,14],"初始/曙光/夜海/阳光漫步"],[2,[2],"细雨"],[4,[4],"烟火"],[5,[5],"阴雨"],[6,[6],"万圣夜"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[9,[9],"深海"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[12,[12],"重生"],[13,[13],"骤雨"],[15,[15],"星空"],[16,[16],"狂岚"],[17,[17,18],"天光绽放/Rotaeno"],[19,[19],"Rizline"]],[[0,[0,1,3,14],"初始/曙光/夜海/阳光漫步"],[2,[2],"细雨"],[4,[4],"烟火"],[5,[5],"阴雨"],[6,[6],"万圣夜"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[9,[9],"深海"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[12,[12],"重生"],[13,[13],"骤雨"],[15,[15],"星空"],[16,[16],"狂岚"],[17,[17,18],"天光绽放/Rotaeno"],[19,[19],"Rizline"]],[[0,[0,1,3,14],"初始/曙光/夜海/阳光漫步"],[2,[2],"细雨"],[4,[4],"烟火"],[5,[5],"阴雨"],[6,[6],"万圣夜"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[9,[9],"深海"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[12,[12],"重生"],[13,[13],"骤雨"],[15,[15],"星空"],[16,[16],"狂岚"],[17,[17,18],"天光绽放/Rotaeno"],[19,[19],"Rizline"]],[[0,[0,1,3,14],"初始/曙光/夜海/阳光漫步"],[2,[2],"细雨"],[4,[4],"烟火"],[5,[5],"阴雨"],[6,[6],"万圣夜"],[7,[7],"DEEMO"],[8,[8],"cyTus"],[9,[9],"深海"],[10,[10],"海韵"],[11,[11],"奇境冒险"],[12,[12],"重生"],[13,[13],"骤雨"],[15,[15],"星空"],[16,[16],"狂岚"],[17,[17,18],"天光绽放/Rotaeno"],[19,[19],"Rizline"]],[[0,[0,1,2,3,4,5,6,7,9,13,15,17,18],"初始/曙光/细雨/夜海/烟火/阴雨/万圣夜/DEEMO/深海/骤雨/星空/天光绽放/Rotaeno"],[8,[8],"cyTus"],[10,[10,14],"海韵/阳光漫步"],[11,[11],"奇境冒险"],[12,[12],"重生"],[16,[16],"狂岚"],[19,[19],"Rizline"]]]]};
@@ -1466,7 +1509,12 @@ const PE2Hud=function(pack){
     releaseRun();drop(header);drop(scoreLayer);drop(labelLayer);drop(tile);drop(textContext);drop(shimmer?.c);
     glyphs.forEach(e=>drop(e?.buf));glyphs.clear();header=null;shimmer=null;
   }
-  return {draw,hit,dispose};
+  // Manual play reserves only the visible progress strip and ten CSS pixels.
+  // Keep the larger seek gesture in hit() for the idle/paused player.
+  function isProgress(x,y,w,h){
+    return w>0&&h>0&&x>=0&&x<=w&&y>=0&&y<=h&&y<=10*U(w,h)+10&&hit(x,y,w,h)!=='pause';
+  }
+  return {draw,hit,isProgress,dispose};
 };
 // Each effect slot is independent, including when several themes are combined.
 const basicKeys=['charming','good','bad','fail'];
@@ -1498,7 +1546,9 @@ const PE2Sparks=function(effect,board){
  }
  // Select the regular grade before resolving the directional variant.
  // A zero-quality event falls back to Fail only when Bad isn't present.
- const maxTail=Math.max(...endKeys.map(k=>duration(data[k]||[])));
+ // All 160 non-looping effects in the Android runtime are retired at
+ // event time + 0.5 s, even when their final emitter track is longer.
+ const maxTail=Math.min(.5,Math.max(...endKeys.map(k=>duration(data[k]||[]))));
  const pick=(key,o)=>data.pick?data.pick(key,o):data[key];
  function impact(o,q){
   q=Math.fround(q);
@@ -1508,7 +1558,7 @@ const PE2Sparks=function(effect,board){
  }
  function tail(key,o){
   const tracks=pick(key,o);
-  return tracks?duration(tracks):0;
+  return tracks?Math.min(.5,duration(tracks)):0;
  }
  const dims=[3,2,4,4],names=['local','uv','clr','aux'],stride=13;
  let capacity=4096;
@@ -1665,12 +1715,15 @@ const PE2Sparks=function(effect,board){
   out[wr++]=c;out[wr++]=d;out[wr++]=e;out[wr++]=f;
  }
  let fallback;
- function hold(renderer,o,z,upto,end,elapsed,muted){
+ function hold(renderer,o,z,upto,end,time,muted){
   if(!(upto>z))return;
   const type=o.n.kind===1?'slide':muted?'mute':'click';
   const v=boards.variants[type]||boards.variants.click;
-  const m=boards.materials[v.material],t=Math.min(1,Math.max(0,elapsed*v.color_change_speed));
-  const lane=renderer.laneScale(),half=v.base_size*.815*o.n.size,x=o.x*lane,upper=(upto-z)/Math.max(end-z,1e-6),alpha=(o.dim??1);
+  const m=boards.materials[v.material],t=Math.min(1,Math.max(0,o.touchSeconds*v.color_change_speed));
+  const lane=renderer.laneScale(),half=v.base_size*.815*o.n.size,x=o.x*lane,alpha=(o.dim??1);
+  // Clipping a held board at depth zero must not stretch its remaining texture.
+  const span=Math.max(end-o.z,1e-6),lower=(z-o.z)/span,upper=(upto-o.z)/span;
+  const y=-.05;
   if(!renderer.r.gl){
    if(!fallback){
     fallback=document.createElement('canvas');fallback.width=128;fallback.height=64;
@@ -1679,18 +1732,18 @@ const PE2Sparks=function(effect,board){
     ctx.fillStyle=grad;ctx.fillRect(0,0,128,64);
    }
    const l=o.x-half/lane,r=o.x+half/lane;
-   renderer.r.quad(fallback,[renderer.P(l,0,upto),renderer.P(r,0,upto),renderer.P(r,0,z),renderer.P(l,0,z)],alpha,m.u[t?'_Color0':'_Color1'].slice(0,3));return;
+   renderer.r.quad(fallback,[renderer.P(l,y,upto),renderer.P(r,y,upto),renderer.P(r,y,z),renderer.P(l,y,z)],alpha,m.u[t?'_Color0':'_Color1'].slice(0,3));return;
   }
-  if(!holds){begin(renderer,o.time+elapsed);holds=true;}
+  if(!holds){begin(renderer,time);holds=true;}
   if(wr+6*stride>out.length)flush();
   use(m);
-  for(const i of ix)vertex(i===0||i===3?x-half:x+half,0,i<2?upto:z,i===0||i===3?0:1,i<2?upper:0,1,1,1,alpha,t);
+  for(const i of ix)vertex(i===0||i===3?x-half:x+half,y,i<2?upto:z,i===0||i===3?0:1,i<2?upper:lower,1,1,1,alpha,t);
  }
  function finishHolds(){
   if(!holds)return;
   holds=false;flush();restore();
  }
- function emit(renderer,o,key,age){
+ function emit(renderer,o,key,age,depth=o.fxZ||0){
   if(age<0)return;
   const C=values,dim=o.dim??1,lane=renderer.laneScale(),soft=!renderer.r.gl;
   const origin=soft?o.x:o.x*lane,unit=1.63/(soft?lane:1),span=unit*o.n.size;
@@ -1731,7 +1784,7 @@ const PE2Sparks=function(effect,board){
        px+=1.63*((dy-1)*vx+dx*vy);
        py+=co*shift;pz+=si*shift;
      }
-     pz+=o.fxZ||0;
+     pz+=depth;
      if(soft){sp.push(renderer.P(px,py,pz));continue;}
      const u=u0+(obj?mesh.uv[l][0]:a+.5)/cols,v=v1+((obj?mesh.uv[l][1]:b+.5)-1)/rows;
      const normal=obj&&material.tag.includes('Rimlight')?mesh.normals[l]:null;
@@ -1748,7 +1801,10 @@ const PE2Sparks=function(effect,board){
   finishHolds();
   if(!hits.length&&!held.length)return;
   if(renderer.r.gl)begin(renderer,time);
-  for(const o of held)emit(renderer,o,'longpress',time-(o.holdStart??o.time));
+  for(const o of held){
+   const start=o.holdStart??o.time;
+   emit(renderer,o,'longpress',time-start,Math.max(0,(o.time-start)*o.v));
+  }
   for(const o of hits)emit(renderer,o,o.key,o.age);
   if(renderer.r.gl){flush();restore();}
  }
@@ -5761,12 +5817,13 @@ class Gpu {
     const g=this.gl;g.viewport(0,0,w,h);g.uniform2f(this.vp,w,h);
     g.clearColor(.94,.94,.94,1);g.clear(g.COLOR_BUFFER_BIT);
   }
-  quad(src,p,a=1,color=WHITE,vt=0,vb=1,dim=0,blend=0,ul=0,ur=1){
+  quad(src,p,a=1,color=WHITE,vt=0,vb=1,dim=0,blend=0,ul=0,ur=1,otherDiagonal=false){
     if(!src||a<=0)return;
     if(this.n>=this.buf.length || this.source!==src||dim!==this.dim||blend!==this.blend){this.flush();this.source=src;this.dim=dim;this.blend=blend}
     const b=this.buf;let n=this.n;
     for(let k=0;k<6;k++){
-      const j=k<3?k:k===3?0:k-2, q=p[j];
+      const corner=k<3?k:k===3?0:k-2;
+      const j=otherDiagonal?(corner+1)&3:corner,q=p[j];
       b[n++]=q[0];b[n++]=q[1];b[n++]=q[2];b[n++]=q[3];
       b[n++]=(j===1||j===2)?ur:ul;b[n++]=j<2?vt:vb;
       b[n++]=color[0];b[n++]=color[1];b[n++]=color[2];b[n++]=a;
@@ -5806,7 +5863,8 @@ function prepare(chart,opt) {
   const v=velocity(opt.speed),cut=cutAt(opt.sudden);
   const items=(chart?.notes||[]).map((n,i)=>({
     n,i,time:n.time,end:n.duration>0?Math.round((n.time+n.duration)*1e9)/1e9:n.time,
-    x:n.pos*X,v:v*(opt.difference&&n.speed>0?n.speed:1),age:0,z:0,a:1,dim:1
+    x:n.pos*X,v:v*(opt.difference&&n.speed>0?n.speed:1),age:0,z:0,a:1,dim:1,
+    sounded:n.hasSoundList??!!n.sounds?.length,touchSeconds:0,lastFrame:-1
   }));
   const order=items.slice().sort(byTime),byEnd=order.slice().sort((a,b)=>a.end-b.end);
   let last=-Infinity;
@@ -5837,9 +5895,27 @@ function autoFrame(data,t,fx) {
   return {combo,total:ends.length,score:perfectScore(combo,ends.length),
     comboTime:combo?ends[combo-1]:-Infinity,hits};
 }
+// ARM64 NoteClock::sample (0xA37424). Only the heads and hold boards use
+// this display timeline. The judge, particle events and HUD stay on song time.
+class NoteClock {
+  constructor(){this.reset()}
+  reset(){this.state=2;this.audio=this.wall=this.shown=0}
+  sample(time,wall){
+    const raw=Math.fround(time),dt=wall-this.wall,da=raw-this.audio;
+    let next=raw,active=0;
+    if(this.state!==2&&dt>=0&&da>=0&&da<=dt+.04&&(da>0||this.state===1)){
+      const guess=this.shown+dt;
+      const corrected=guess+Math.min(1,dt/.12)*(raw-guess);
+      next=Math.max(this.shown,clamp(corrected,raw-.02,raw+.02));active=1;
+    }
+    this.state=active;this.audio=raw;this.wall=wall;this.shown=next;
+    return Math.fround(next);
+  }
+}
 class Renderer {
   constructor(canvas,hud){
     this._hits=[];this._seen=[];this._held=[];
+    this._noteClock=new NoteClock();this._frame=0;this._lastShown=NaN;
     this._quad=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
 
     this.canvas=canvas;
@@ -5875,31 +5951,23 @@ class Renderer {
     const tex=pack.images[mat.pic],cache=this._headUV||(this._headUV=new WeakMap());
     let uv=cache.get(mat);
     if(!uv){
-      // Measured face midlines in the original 512-row atlases, ordered
-      // Click/Mute, Slide, Swipe. Shared or mixed materials follow the texture.
-      // Exclude shadows and glows. The large outlined diamond is symmetric at 256.
-      const rows=this._headRows||(this._headRows={
-        '3406347927532257338':[97,433,270.5],
-        '-4122124104914653655':[98.5,433.5,270.5],
-        '-2936593257384003173':[98,434.5,270.5],
-        '7678911134926442761':[98,437,270.5],
-        '5716360846821719916':[93.5,430,null],
-        '-8690458899713250733':[91,431,256],
-        '-6047581275013605468':[97,433,270.5],
-        '4742086602522251393':[99,431,270.5],
-        '4874933941187892575':[98,434.5,null],
-        '-2363054363909727701':[98.5,433.5,270.5],
-        '-8314893302603383233':[90,431,257]
-      });
-      const id=mat.pic.slice(mat.pic.lastIndexOf('/')+1,mat.pic.lastIndexOf('_'));
+      // The original texture atlas places u=0 on the right. Mesh positions
+      // are centered on the projection, including asymmetric shadows/glow.
       const v0=(1-mat.uv[1])%1,span=1-.6660824418067932;
-      const row=rows[id]?.[kind];
-      uv={v0,v1:v0+span,pivot:row==null ? .5 : (row/512-v0)/span};
+      // The old ZIP omits rotations. Only the cyTus atlas uses a tipped
+      // billboard (50 degrees for mute, 55 for click and flick).
+      const tilt=kind!==1&&mat.pic.includes('/-8690458899713250733_')?
+        (kind===0&&opt.distinct&&!sounded?50:55)*Math.PI/180:0;
+      uv={v0,v1:v0+span,cos:Math.cos(tilt),sin:Math.sin(tilt)};
       cache.set(mat,uv);
     }
-    // Apply the optical pivot only to this billboard. Positions, playback and pick coordinates stay on the original plane.
-    const [cx,cy,d]=this.P(x,0,z),scale=this.h*F/d,hh=scale*mat.h*mat.y;
-    const top=cy-uv.pivot*hh,bottom=top+hh,half=this.themedHalf(mat,size)*scale;
+    const d=D0+c*z,offset=this.h*F,cameraX=x/X*this.laneScale(),cameraY=U0+s*z;
+    const half=this.themedHalf(mat,size),hh=.5*mat.h*mat.y;
+    const topD=d+hh*uv.sin,bottomD=d-hh*uv.sin;
+    if(Math.min(topD,bottomD)<.1||Math.max(topD,bottomD)>60)return;
+    const topScale=offset/topD,bottomScale=offset/bottomD;
+    const top=this.h*.5-(cameraY+hh*uv.cos)*topScale;
+    const bottom=this.h*.5-(cameraY-hh*uv.cos)*bottomScale;
     let col=mat.color;
     if(tint!==WHITE){
       const colors=this._headColors||(this._headColors=new WeakMap());
@@ -5908,17 +5976,19 @@ class Renderer {
     }
     const p=this._quad;
     p[0][1]=p[1][1]=top;p[2][1]=p[3][1]=bottom;
-    for(let j=0;j<4;j++){p[j][2]=d;p[j][3]=z}
-    const strip=(l,r,u,v)=>{
-      p[0][0]=p[3][0]=cx+l;p[1][0]=p[2][0]=cx+r;
-      this.r.quad(tex,p,alpha,col,uv.v0,uv.v1,0,0,u,v);
+    // Native vertices are projected to pixels on the CPU before submission.
+    for(let j=0;j<4;j++){p[j][2]=1;p[j][3]=z}
+    const strip=(l,r,u,v,otherDiagonal=false)=>{
+      p[0][0]=this.w*.5+(cameraX+l)*topScale;
+      p[1][0]=this.w*.5+(cameraX+r)*topScale;
+      p[2][0]=this.w*.5+(cameraX+r)*bottomScale;
+      p[3][0]=this.w*.5+(cameraX+l)*bottomScale;
+      this.r.quad(tex,p,alpha,col,uv.v0,uv.v1,0,0,u,v,otherDiagonal);
     };
-    // The 8-vertex mesh fixes each shoulder at 0.20 units. If the inner
-    // vertices meet or cross on very narrow keys, keep the entire face visible.
-    const inner=half-.20*mat.x*scale;
-    if(mat.slice&&inner>0){
-      strip(-half,-inner,0,.25);strip(-inner,inner,.25,.75);strip(inner,half,.75,1);
-    }else strip(-half,half,0,1);
+    if(mat.slice){
+      const inner=half-.20*mat.x;
+      strip(inner,half,.25,0);strip(-inner,inner,.75,.25,true);strip(-half,-inner,1,.75);
+    }else strip(-half,half,1,0,true);
   }
   themedHalf(mat,size){
     return (mat.w*.5+Math.max(-.35,(size-1)*.5))*mat.x;
@@ -5931,6 +6001,11 @@ class Renderer {
     const clock=Math.max(0,t);
     if(!vis||!w||!h)return {combo:0,total:data.ends.length,score:0};
     const manual=input.judgement;
+    const running=input.playing&&!input.returning&&!input.previewKey&&!input.empty;
+    if(!running)this._noteClock.reset();
+    const shown=running?this._noteClock.sample(t,input.wallTime??performance.now()/1000):t;
+    const delta=shown-this._lastShown,frame=++this._frame;
+    this._lastShown=shown;
     const judged=manual||autoFrame(data,t,vis.sparks);
     const hits=manual?this._hits:judged.hits;
     if(manual){
@@ -5951,18 +6026,29 @@ class Renderer {
     seen.length=held.length=0;
     r.start(w,h,cut);
     vis.scene.draw(opt.effects?clock:0,w,h,clock,opt.effects,opt.quality??1);r.resume();
-    for(let i=upper(byStart,t,'appear')-1;i>=0&&byStart[i].prefixEnd>=t-(manual ? .65 : 0);i--){
-      const o=byStart[i],n=o.n,dt=o.time-t;
-      const status=manual?manual.states?.[o.i]:(t>=o.end?2:(dt<=0?1:0));
+    for(let i=upper(byStart,shown,'appear')-1;i>=0&&byStart[i].prefixEnd>=Math.min(shown,t)-(manual ? .65 : 0);i--){
+      const o=byStart[i],n=o.n,dt=o.time-shown;
+      const status=manual?manual.states?.[o.i]:(t>=o.end?2:(t>=o.time?1:0));
       if(status===2||dt>=o.ahead&&dt>0)continue;
       if(manual?.active&&!manual.active[o.i]&&status!==1)continue;
-      const z=status===1?0:o.v*(dt<0?dt*.1:dt);
-      if(D0+c*z<=.1)continue;
-      o.z=z;o.holdStart=status===1&&manual?manual.holdTimes?.[o.i]:undefined;o.a=status===1||dt<0?1:clamp((o.ahead-dt)*o.v/3);
-      if(status===1)held.push(o);else seen.push(o);
+      const z=o.v*(dt<0?dt*.1:dt);
+      const holding=status===1;
+      if(!holding&&D0+c*z<=.1)continue;
+      o.z=z;o.holdStart=holding&&manual?manual.holdTimes?.[o.i]:undefined;
+      o.a=holding||dt<0?1:clamp((o.ahead-dt)*o.v/3);
+      if(holding)held.push(o);else seen.push(o);
       if(n.duration>0){
-        const end=(o.end-t)*o.v, upto=Math.min(end,cut);
-        if(upto>z+.000001&&end>z)vis.sparks.hold(this,o,z,upto,end,t-o.time,opt.distinct&&!n.sounds?.length);
+        // Board::draw integrates contact time only while status=1. An early
+        // hold keeps its approaching depth. Only passed geometry is clipped.
+        const elapsed=shown-(o.holdStart??o.time);
+        if(!holding)o.touchSeconds=0;
+        else if(o.lastFrame===frame-1&&delta>=0&&delta<.25&&!input.previewKey){
+          o.touchSeconds+=delta;
+        }else o.touchSeconds=Math.max(0,elapsed);
+        o.lastFrame=frame;
+        const start=holding?Math.max(0,z):z,tail=o.end-shown;
+        const end=o.v*(tail<0?tail*.1:tail),upto=Math.min(end,cut);
+        if(upto>start+.000001)vis.sparks.hold(this,o,start,upto,end,shown,opt.distinct&&!o.sounded);
       }
     }
     vis.sparks.finishHolds();r.flush();
@@ -5970,7 +6056,7 @@ class Renderer {
     seen.sort((a,b)=>b.z-a.z);
     for(const o of seen){
       const n=o.n;
-      this.themedHead(n.kind,o.x,o.z,n.sounds?.length,opt,o.a,n.size,WHITE,n.duration>0);
+      this.themedHead(n.kind,o.x,o.z,o.sounded,opt,o.a,n.size,WHITE,n.duration>0);
     }
     vis.sparks.hits(this,hits,held,t);
     r.flush();
@@ -5988,7 +6074,7 @@ function dispose(what,keep=null){
     if(what[key]&&what[key]!==keep?.[key])try{what[key].dispose?.()}catch(e){console.warn(e)}
   }
 }
-const defaultOptions=Object.freeze({speed:6,responsive:true,difference:true,effects:true,distinct:true,sudden:0,early:false,warnings:true});
+const defaultOptions=Object.freeze({speed:5,responsive:true,difference:true,effects:true,distinct:true,sudden:0,early:false,warnings:true});
 function create(canvas,hud,hooks={}) {
   const renderer=new Renderer(canvas,hud);
   let active=null,choice=0,archive=null,currentNotes=new Map(),controller=null,disposed=false,lost=false;
@@ -6086,6 +6172,7 @@ function create(canvas,hud,hooks={}) {
       }
       queue.clear();
       const old=active;active=renderer.visual=staged;
+      renderer._noteClock.reset();renderer._lastShown=NaN;
       archive=next;choice=[...req.ids.map(a=>a.slice()),...req.parts.slice(2)];
       dispose(old,active);
       for(const [hash,pack] of currentNotes)if(nextNotes.get(hash)!==pack)release(pack);
@@ -6107,10 +6194,11 @@ function create(canvas,hud,hooks={}) {
     resize(w,h){if(w>0&&h>0&&Number.isFinite(w+h))renderer.resize(w,h)},
     prepare(chart,options={}){
       const opt={...defaultOptions,...options};
-      opt.speed=clamp(Number(opt.speed)||6,.1,30);
+      opt.speed=clamp(Number(opt.speed)||5,.1,30);
       opt.sudden=clamp(Number(opt.sudden)||0);
       const next=prepare(chart,opt);
       renderer.opt=opt;data=next;
+      renderer._noteClock.reset();renderer._lastShown=NaN;
       // An idle cover frame can show the first chord even with a long silent intro.
       // Only the display samples this time. Playback begins at the real cursor.
       const first=data.order[0];
@@ -6118,6 +6206,7 @@ function create(canvas,hud,hooks={}) {
     },
     draw(state){return renderer.draw(state,data)},
     hit(x,y,w,h){return active?.hud.hit(x,y,w,h)??null},
+    isProgress(x,y,w,h){return active?.hud.isProgress(x,y,w,h)??false},
     cancel(){controller?.abort()},
     dispose(){
       disposed=true;controller?.abort();
@@ -7812,7 +7901,28 @@ const formats=(() => {
         n.prevSource=n.prev; n.prev=-1;
       }
       checkLinks(notes);
-      return {name,difficulty,level,speed,remapVMin,remapVMax,notes,background,warnings,lines};
+      // DNT usually keeps its background rows in their own section. Some
+      // editors also write out-of-lane rows into the linked note table.
+      // Resolve links in the original index space before compacting it.
+      let playable=notes;
+      if(notes.some(n=>Math.abs(n.pos)>2)){
+        const index=new Int32Array(notes.length).fill(-1);
+        playable=[];
+        for(let i=0;i<notes.length;i++){
+          const n=notes[i];
+          if(Math.abs(n.pos)<=2){index[i]=playable.length;playable.push(n)}
+          else if(n.pos>2)background.push(n);
+        }
+        for(const n of playable){
+          if(n.prev>=0){
+            if(index[n.prev]<0)n.prevSource=n.prev;
+            n.prev=index[n.prev];
+          }
+          if(n.next>=0)n.next=index[n.next];
+        }
+      }
+      return {name,difficulty,level,speed,oriVMin:0,oriVMax:0,remapVMin,remapVMax,
+        notes:playable,background,warnings,lines};
     },34,MAX_CHARTS);
     const tempos=list(()=>({bpm:f32(),time:seconds()}),8);
     if (!charts.length) err('此 DNT 工程尚未添加谱面。');
@@ -7864,11 +7974,15 @@ const formats=(() => {
           a.pos == null && a.sounds == null && !id && a.warningType == null)
         err('有音符缺少时间或位置数据。');
       const time=num(a._time ?? a.time ?? a.Time);
-      const pos=num(a.pos ?? a.position ?? a.Position);
+      const rawPos=a.pos ?? a.position ?? a.Position;
+      const pos=Math.fround(num(rawPos));
       const warningType=warning(a.warningType);
       const sounds=seq(a.sounds ?? a.Sounds,'钢琴音').map(sound);
-      if(warningType===0||pos < -2||pos > 2){
-        const part=warningType===0?warnings:background;
+      // ManualWindow::new (A8C038) partitions by single-precision position.
+      // Only a background row can trigger a warning (974D94). Also accept
+      // editor exports that omit position on a dedicated warning row.
+      if(pos < -2||pos > 2||rawPos==null&&warningType>=0){
+        const part=pos>=-2&&warningType>=0?warnings:background;
         hidden.push([i,part.length,part===warnings]);
         part.push({time,pos,sounds,warningType,sourceIndex:i,size:num(a.size??a.Size,1),
           speed:num(a.speed??a.Speed,1),duration:num(a.duration??a.Duration),
@@ -7877,7 +7991,8 @@ const formats=(() => {
       }
       slots[i]=notes.length;
       const type=truth(a.swipe ?? a.flick) ? 2 : kind(a.kind ?? a.type);
-      notes.push({time,pos,sourceIndex:i,hasSoundList:Array.isArray(a.sounds??a.Sounds),size:num(a.size ?? a.Size,1),duration:num(a.duration ?? a.Duration),
+      const soundList=a.sounds??a.Sounds;
+      notes.push({time,pos,sourceIndex:i,hasSoundList:Array.isArray(soundList?.$values??soundList),size:num(a.size ?? a.Size,1),duration:num(a.duration ?? a.Duration),
         kind:type,speed:num(a.speed ?? a.Speed,1),prev:-1,next:-1,sounds,
         shift:num(a.shift),eventId:txt(a.eventId),warningType,vibrate:truth(a.vibrate)});
     }
@@ -7918,7 +8033,10 @@ const formats=(() => {
     }
     for (const a of seq(c.background ?? c.Background,'背景琴音')){
       record(a,'背景琴音');
-      background.push({time:num(a.time ?? a._time),shift:num(a.shift),sounds:seq(a.sounds ?? a.Sounds,'琴音').map(sound)});
+      const pos=Math.fround(num(a.pos??a.position??a.Position,3)),warningType=warning(a.warningType);
+      if(pos < -2)continue;
+      (warningType>=0?warnings:background).push({time:num(a.time ?? a._time),pos,warningType,
+        shift:num(a.shift),sounds:seq(a.sounds ?? a.Sounds,'琴音').map(sound)});
     }
     const lines=seq(c.lines ?? c.Lines,'变速线').map(l=>{
       record(l,'变速线');
@@ -7926,7 +8044,8 @@ const formats=(() => {
         speed:num(l.speed,1),warningType:warning(l.warningType)};
     });
     return {name:txt(c.name ?? c.chartName),difficulty:difficulty(c.difficulty),level:txt(c.level),
-      speed:num(c.speed),remapVMin:num(c.remapVMin,10),remapVMax:num(c.remapVMax,70),
+      speed:num(c.speed),oriVMin:num(c.oriVMin),oriVMax:num(c.oriVMax),
+      remapVMin:num(c.remapVMin),remapVMax:num(c.remapVMax),
       notes,background,warnings,lines,...(extraLinks.length?{extraLinks}:{})};
   }
   function parseJSON(text) {
@@ -8112,11 +8231,21 @@ function readText(b){
 // The renderer and the key scheduler both receive the same corrected event times.
 const F=Math.fround;
 function normalize(chart){
+  // Chart::from_value (95A694, 95A808): only an explicit nonzero target
+  // range enables velocity remapping. The DNT converter writes 0,0 as the
+  // origin range, so a positive velocity saturates at the upper endpoint.
+  const lo=F(chart.oriVMin),hi=F(chart.oriVMax),a=F(chart.remapVMin),b=F(chart.remapVMax);
+  const remap=a!==0&&b!==0&&(lo!==a||hi!==b),span=F(hi-lo),outSpan=F(b-a);
   for(const list of [chart.notes,chart.background,chart.warnings]){
     for(const note of list){
       note.time=F(F(note.time)+F(note.shift||0));
       if(!Number.isFinite(note.time))throw Error('谱面时间超出可播放范围。');
       note.shift=0;
+      if(remap&&note.sounds)for(const s of note.sounds){
+        const v=F(s.velocity);
+        const u=span===0?(v===lo?NaN:v>lo?1:0):F(F(v-lo)/span);
+        s.velocity=Number.isNaN(u)?0:Math.trunc(F(a+F(outSpan*Math.max(0,Math.min(1,u)))));
+      }
     }
   }
   return chart;
@@ -8128,7 +8257,31 @@ let project=null,idx=0,song=null,paired=false,events=[],duration=0;
 let position=0,playing=false,pending=false,loading=false,epoch=0;
 let restoreAt=0,anchor=0,cursor=0,timer=0,musicLevel=1,pianoLevel=1,prepared=false;
 let scheduled=0,late=0,manual=false,liveKeys=0;
+let audioOffset=0,audioOffsetMs=0,keepKeys=false,keysMuted=false,chartTail=0;
 let delayedKeys=[];
+// The public transport, all pending key times and the pause/seek controls
+// use chart seconds. Only the accompaniment reads audio seconds. Android
+// 857C60: chart = audio - calibration. Judgement offset stays in DE2Judge.
+function refreshDuration(){
+  const musicTail=song?Math.max(0,song.duration-audioOffset):0;
+  duration=Math.max(musicTail,chartTail);
+  position=Math.min(position,duration);
+}
+function setCalibration(ms=0,keep=false){
+  const value=Number(ms);
+  if(!Number.isFinite(value))throw Error('音讯延迟无效');
+  const next=range(Math.sign(value)*10*Math.round(Math.abs(value)/10),-50,990)||0;
+  if(next===audioOffsetMs&&!!keep===keepKeys)return;
+  if(playing||pending)throw Error('请先暂停演奏');
+  audioOffsetMs=next;
+  audioOffset=F(next/1000);
+  keepKeys=!!keep;
+  // 856804..856840 sets the independent key mixer to zero above 55 ms.
+  keysMuted=!keepKeys&&Math.abs(audioOffsetMs)>=55;
+  if(keysMuted)delayedKeys.length=0;
+  refreshDuration();
+  if(ctx)pianoGain.gain.setTargetAtTime(keysMuted?0:pianoLevel,ctx.currentTime,.008);
+}
 function setManual(value){
   if(playing||pending)throw Error('请先暂停演奏');
   manual=!!value;
@@ -8137,26 +8290,30 @@ function setManual(value){
 // The sample bank is shared. In manual mode the automatic queue keeps only
 // non-playable events. Each playable sound is requested once by the judge.
 function requestKeys(index,requestTime){
-  if(!manual||!playing||!prepared||!Number.isFinite(requestTime))return;
+  if(!manual||!playing||!prepared||keysMuted||!Number.isFinite(requestTime))return;
   const note=selected()?.notes[index];
   if(!note?.sounds?.length)return;
-  const now=ctx.currentTime,frameTime=current();
+  // 859C04, AAD030: the request uses the live audio frame even when an
+  // older input sample was replayed to determine the score.
+  const now=ctx.currentTime,frameTime=F(current(now)+audioOffset);
   for(const sound of note.sounds){
     if(!(sound.duration>0)||!Number.isInteger(sound.pitch)||sound.pitch<0||sound.pitch>127||!(sound.velocity>0))continue;
-    const time=F(F(frameTime)+F(sound.delay||0));
+    const time=F(F(frameTime+F(sound.delay||0))-F(.010))-audioOffset;
     if(!Number.isFinite(time))continue;
-    const when=anchor+(time-position)-.010;
+    const when=anchor+(time-position);
     // Android queues the current audio frame plus delay with a 10 ms lead.
     // A user's future touch cannot be predicted. Late and negative-delay
     // requests start on the next audio quantum, without dropping the attack.
-    if(when>now+.001)delayedKeys.push({time:time-.010,sound});
-    if(bank.play(sound,Math.max(when,now+.001))){scheduled++;liveKeys++}
+    if(bank.play(sound,Math.max(when,now+.001))){
+      if(when>now+.001)delayedKeys.push({time,sound});
+      scheduled++;liveKeys++;
+    }
   }
 }
 function selected(){return project?.charts[idx]||null}
-function current(){
+function current(now){
   if(!playing)return position;
-  return Math.min(duration, position+Math.max(0,ctx.currentTime-anchor));
+  return Math.min(duration, position+Math.max(0,(now??ctx.currentTime)-anchor));
 }
 function audioContext(){
   if(ctx)return ctx;
@@ -8167,7 +8324,7 @@ function audioContext(){
   musicGain.gain.value=musicLevel;
   musicGain.connect(ctx.destination);
   pianoGain=ctx.createGain();
-  pianoGain.gain.value=pianoLevel;
+  pianoGain.gain.value=keysMuted?0:pianoLevel;
   pianoGain.connect(ctx.destination);
   bank=piano.create(ctx,pianoGain);
   ctx.onstatechange=()=>{
@@ -8195,7 +8352,7 @@ function setVolume(m,p){
   if(Number.isFinite(p))pianoLevel=range(p,0,1);
   if(ctx){
     musicGain.gain.setTargetAtTime(musicLevel,ctx.currentTime,.008);
-    pianoGain.gain.setTargetAtTime(pianoLevel,ctx.currentTime,.008);
+    pianoGain.gain.setTargetAtTime(keysMuted?0:pianoLevel,ctx.currentTime,.008);
   }
 }
 function stopNodes(){
@@ -8221,23 +8378,26 @@ function finish(){
 function setChart(i){
   idx=i;position=0;events=[];delayedKeys.length=0;liveKeys=0;prepared=false;scheduled=late=0;
   const c=selected();
-  if(!c){duration=song?.duration||0;return}
+  chartTail=0;
+  if(!c){refreshDuration();return}
   let last=0;
   for(const list of [c.notes,c.background,c.warnings]){
     for(const n of list){
+      if(n.pos < -2)continue;
       last=Math.max(last,n.time+Math.max(0,n.duration||0));
       for(const s of n.sounds||[]){
         if(!Number.isInteger(s.pitch)||s.pitch<0||s.pitch>127||!(s.duration>0)||!(s.velocity>0))continue;
         const time=F(n.time+F(s.delay||0));
         if(!Number.isFinite(time))continue;
-        events.push({time,sound:s,playable:list===c.notes});
+        events.push({time,noteTime:n.time,sound:s,playable:list===c.notes});
         last=Math.max(last,time+s.duration);
       }
     }
   }
   // Sort by actual sound onset. A negative piano delay can precede its owner.
   events.sort((a,b)=>a.time-b.time);
-  duration=Math.max(song?.duration||0,last+1.2,1);
+  chartTail=Math.max(last+1.2,1);
+  refreshDuration();
 }
 function select(i){
   if(loading)throw Error('正在导入文件，请稍候。');
@@ -8309,14 +8469,20 @@ async function load(input){
 }
 function schedule(){
   if(!playing)return;
-  const now=ctx.currentTime;
-  if(current()>=duration){finish();return}
-  if(!prepared)return;
-  if(delayedKeys.length)delayedKeys=delayedKeys.filter(e=>e.time>current());
-  const horizon=Math.min(duration,position+(now+.28-anchor));
+  const now=ctx.currentTime,t=current(now);
+  if(t>=duration){finish();return}
+  if(!prepared||keysMuted)return;
+  if(delayedKeys.length)delayedKeys=delayedKeys.filter(e=>e.time>t);
+  // Let Web Audio run independently across long mobile rendering frames.
+  const horizon=Math.min(duration,position+(now+.40-anchor));
   while(cursor<events.length&&events[cursor].time<=horizon){
-    const event=events[cursor++],scheduledAt=anchor+(event.time-position);
+    const event=events[cursor++];
     if(manual&&event.playable)continue;
+    // 7F09F4: apply the audio calibration once before the sample delay.
+    // Convert back to chart time for scheduling against the shared anchor.
+    const time=audioOffset===0?event.time:
+      F(F(event.noteTime+audioOffset)+F(event.sound.delay||0))-audioOffset;
+    const scheduledAt=anchor+(time-position);
     if(scheduledAt<now-.08){late++;continue}
     if(bank.play(event.sound,Math.max(scheduledAt,now+.001)))scheduled++;
   }
@@ -8326,13 +8492,14 @@ function begin(at,settle=0){
   position=at;
   // Anchor music, the visible chart and the key samples to the same audio clock.
   // Time starts below zero only on a fresh start or replay.
-  const src=song&&position<song.duration?ctx.createBufferSource():null;
+  const audioAt=position+audioOffset;
+  const src=song&&audioAt<song.duration?ctx.createBufferSource():null;
   if(src){src.buffer=song;src.connect(musicGain)}
   anchor=ctx.currentTime+.035+settle;restoreAt=settle?anchor:0;
   if(src){
     musicSource=src;
     src.onended=()=>{src.disconnect();if(musicSource===src)musicSource=null};
-    src.start(anchor+Math.max(0,-position),Math.max(0,position));
+    src.start(anchor+Math.max(0,-audioAt),Math.max(0,audioAt));
   }
   let lo=0,hi=events.length;
   while(lo<hi){
@@ -8340,7 +8507,7 @@ function begin(at,settle=0){
     if(events[mid].time<F(position))lo=mid+1;else hi=mid;
   }
   cursor=lo;scheduled=late=0;playing=true;pending=false;
-  if(manual&&prepared)for(const event of delayedKeys){
+  if(manual&&prepared&&!keysMuted)for(const event of delayedKeys){
     if(event.time>at&&bank.play(event.sound,anchor+event.time-at))scheduled++;
   }
   schedule();timer=setInterval(schedule,48);
@@ -8354,7 +8521,7 @@ async function play(settle=0){
   try{
     await unlock();
     if(token!==epoch)return false;
-    if(!prepared&&events.length){
+    if(!prepared&&!keysMuted&&events.length){
       try{
         await bank.prepare(events,1,(n,total)=>{
           if(token===epoch)api.onprogress?.(n,total);
@@ -8391,11 +8558,11 @@ function restart(){
 const api={
   get project(){return project},get chart(){return selected()},get index(){return idx},
   get time(){return current()},get duration(){return duration},
-  get returning(){return !!(playing&&position>0&&ctx.currentTime<restoreAt)},
+  get returning(){return !!(playing&&ctx.currentTime<restoreAt)},
   get playing(){return playing},get pending(){return pending},get loading(){return loading},
-  get stats(){return {scheduled,late,manual,liveKeys,events:events.length,samples:bank?.cached||0,
+  get stats(){return {scheduled,late,manual,liveKeys,audioOffsetMs,keepKeys,keysMuted,events:events.length,samples:bank?.cached||0,
     voices:bank?.active||0,keyBytes:bank?.memoryBytes||0,audioState:ctx?.state||'idle'}},
-  load,select,play,pause,seek,restart,unlock,clear,volume:setVolume,setManual,requestKeys,
+  load,select,play,pause,seek,restart,unlock,clear,volume:setVolume,setCalibration,setManual,requestKeys,
   onended:null,onwarning:null,onpause:null,onprogress:null
 };
 window.DE2Audio=api;
@@ -8419,7 +8586,7 @@ function create(chart,opts={},emit=()=>{}){
   let scale=positive(opts.scale,1),density=positive(opts.densityDpi,160);
   // ARM64 0xACCE0C: calculate a lookahead per note. Sudden crops the drawing
   // only; it is not part of the manual activation or the Slide depth test.
-  const power=F(Math.pow(F(1.4),F(F(F(.765)*positive(opts.speed,6))+F(2.235))));
+  const power=F(Math.pow(F(1.4),F(F(F(.765)*positive(opts.speed,5))+F(2.235))));
   function lookahead(n){
     const speed=opts.difference===false?1:positive(n.speed,1);
     return F(45/F(power*F(3*speed)));
@@ -8535,7 +8702,9 @@ function create(chart,opts={},emit=()=>{}){
     event('judged',n,q,dir||(n.kind===2?[0,1]:null));
   }
   function startHold(n,q){
-    if(optimized&&n.duration<PERFECT)judge(n,q);
+    // 0xACCBF8. Only positive lengths strictly below perfect_time take
+    // this path. A 50 ms Hold still uses the normal sustain branch.
+    if(optimized&&n.duration>0&&n.duration<PERFECT)judge(n,q);
     else{
       states[n.i]=1;holdTimes[n.i]=now;
       event('holdStarted',n,q);
@@ -8567,11 +8736,15 @@ function create(chart,opts={},emit=()=>{}){
     return best;
   }
   function down(p){
-    let n=pick(p,null);
-    // Optional, read-only trace of the same selection used by the judge.
+    const first=pick(p,null);
+    // The optimized mode can redirect a press to an earlier Tap or Flick.
+    // Resolve once and report that same decision to the input monitor.
+    const fallback=first?.kind===1&&optimized;
+    const n=fallback?pick(p,first):first;
     if(opts.trace){
       let reason='';
-      if(!n){
+      if(fallback&&!n)reason='回查无匹配';
+      else if(!n){
         reason='无候选';
         for(const other of candidates){
           if(states[other.i]===2||now>=other.deadline)continue;
@@ -8579,20 +8752,17 @@ function create(chart,opts={},emit=()=>{}){
           if(active[other.i]){reason='横向未覆盖';break}
           reason='尚未激活';
         }
-      }else if(n.kind===1)reason='滑音候选';
-      else if(states[n.i]===1||flicks[n.i])reason='已在按住';
+      }else if(states[n.i]===1)reason='长按占位';
+      else if(flicks[n.i])reason='点滑跟踪中';
+      else if(n.kind===1)reason='滑音候选';
       else if(!(raw(n)>0))reason='超出得分窗';
-      else reason=n.kind===2?'点滑起手':n.duration>0?'长按起手':'单点命中';
-      opts.trace(n,now,reason);
+      else if(n.kind===2)reason='点滑起手';
+      else if(n.duration>0)reason=optimized&&n.duration<PERFECT?'短长按结算':'长按起手';
+      else reason='单点命中';
+      opts.trace(n,now,reason,fallback?first:null);
     }
-    if(!n)return;
-    if(n.kind===1){
-      if(!optimized)return;
-      const slide=n;
-      n=pick(p,slide);
-      if(!n)return;
-      if(p.active)blocked.set(p.id,slide.i);
-    }
+    if(!n||n.kind===1)return;
+    if(fallback&&p.active)blocked.set(p.id,first.i);
     const i=n.i;
     if(states[i]===1||flicks[i])return;
     const q=clip(raw(n));
@@ -8783,6 +8953,9 @@ function ageSeconds(ms){
   const seconds=Math.floor(ms/1000),ns=Math.round((ms-seconds*1000)*1e6);
   return f(f(seconds)+f(f(ns)/1e9));
 }
+function hasRaw(dom,el){
+  return dom.isSecureContext!==false&&('onpointerrawupdate' in dom||'onpointerrawupdate' in el);
+}
 function pickMode(dom,el,requested){
   if(!dom.PointerEvent)return 'touch';
   if(requested==='pointer')return 'pointer';
@@ -8794,21 +8967,25 @@ function pickMode(dom,el,requested){
     (n.maxTouchPoints>1&&(/Macintosh/.test(ua)||/^Mac/.test(platform)));
   const safari=(n.standalone===true||(/Safari\//.test(ua)&&/Version\//.test(ua)))&&
     !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome\/|Chromium\/|DuckDuckGo/.test(ua);
-  return appleMobile&&safari?'touch':'pointer';
+  // Modern Pointer Events implementations may expose measured intermediate
+  // points. On older mobile Safari use changedTouches instead of a second feed.
+  const history=dom.isSecureContext!==false&&typeof dom.PointerEvent.prototype?.getCoalescedEvents==='function';
+  return appleMobile&&safari&&!history&&!hasRaw(dom,el)?'touch':'pointer';
 }
 function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=>false,
                  clock=()=>performance.now(),timeOrigin=window.performance?.timeOrigin,
-                 onInput=null,eager=()=>false,eventMode='auto'}){
+                 onInput=null,eager=()=>false,eventMode='auto',isProgress=()=>false,frozen=()=>false}){
   if(!el||typeof point!=='function'||typeof now!=='function'||typeof step!=='function')
     throw Error('缺少手动判定输入参数');
   const dom=el.ownerDocument?.defaultView||window;
-  const active=new Map(),tracked=new Set(),listeners=[];
+  const active=new Map(),tracked=new Set(),rawSamples=new Map(),listeners=[];
   // Select a single touch stream for this session. iPadOS can send a desktop UA.
   const pointer=pickMode(dom,el,eventMode)==='pointer';
   const origin=Number.isFinite(timeOrigin)?timeOrigin:Date.now()-clock();
   const counts={samples:0,downs:0,merged:0,history:0,terminal:0,cancelled:0,discarded:0,
-    steps:0,lastAgeMs:0,maxFingers:0,earlyBatches:0};
-  let previous=-Infinity,queue=[],reorder=false,disposed=false,epoch=0,lastTouch=-Infinity;
+    steps:0,lastAgeMs:0,maxFingers:0,earlyBatches:0,raw:0,outside:0,progress:0,
+    duplicates:0,frozen:0,restored:0};
+  let previous=-Infinity,resumeAt=-Infinity,queue=[],reorder=false,disposed=false,epoch=0,lastTouch=-Infinity;
   const snapshot=()=>Array.from(active.values(),p=>({...p}));
   function listen(node,name,callback){
     const opt={capture:true,passive:false};
@@ -8820,8 +8997,9 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     // Preserve telemetry across pause/resume, clear it on retry or a new seek.
     if(newRun===true)for(const key of Object.keys(counts))counts[key]=0;
     const ids=Array.from(tracked);
-    tracked.clear();active.clear();queue.length=0;reorder=false;
+    tracked.clear();rawSamples.clear();active.clear();queue.length=0;reorder=false;
     previous=Number.isFinite(t)?f(t):-Infinity;
+    resumeAt=frozen()?previous:-Infinity;
     if(pointer)for(const id of ids)try{
       if(el.hasPointerCapture?.(id))el.releasePointerCapture(id);
     }catch{}
@@ -8840,7 +9018,7 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     if(t<0||!Number.isFinite(t))return at;
     return Math.min(at,Math.max(at-60000,t));
   }
-  function append(type,id,time,p){
+  function append(type,id,time,p,restoring=frozen()){
     if(queue.length>=8192){
       // Corresponds to the native queue's overload policy: keep transitions.
       const n=queue.length;
@@ -8849,8 +9027,9 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     }
     const last=queue[queue.length-1];
     if(last?.type===MOVE&&type===MOVE&&time<last.time)reorder=true;
-    const e={type,id,time,x:f(p?.x||0),y:f(p?.y||0),w:p?.width,h:p?.height};
+    const e={type,id,time,restoring,x:f(p?.x||0),y:f(p?.y||0),w:p?.width,h:p?.height};
     queue.push(e);counts.samples++;
+    if(restoring)counts.frozen++;
     if(type===DOWN)counts.downs++;
     if(type===CANCEL)counts.cancelled++;
     return e;
@@ -8859,84 +9038,106 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
   // run and this transition immediately to avoid an extra frame of piano latency.
   // Do not dispatch a frame-end tick here: another sample in this browser batch
   // may still precede the current audio clock.
-  function transition(type){
-    if(type===MOVE||!eager()||!queue.length)return;
+  function transition(){
+    if(!eager()||!queue.length)return;
     const time=now();
     if(!Number.isFinite(time)||f(time)<previous)return;
     counts.earlyBatches++;
     drain(time,false);
   }
-  function receive(type,id,event,source,at,coalesced=false){
-    if(disposed||!isPlaying())return;
-    if(type!==DOWN&&!tracked.has(id))return;
+  function inside(p){
+    // The native presentation rectangle includes the left/top boundary only.
+    return p&&p.inside!==false&&Number.isFinite(p.x+p.y)&&p.x>=0&&p.y>=0&&p.x<p.width&&p.y<p.height;
+  }
+  function cancel(id,time,restoring,outside=false){
+    if(outside)counts.outside++;
+    tracked.delete(id);rawSamples.delete(id);
+    append(CANCEL,id,time,null,restoring);
+    return true;
+  }
+  // Returns true if the newly queued samples end in a transition. A TouchList
+  // is drained once, so all changed fingers use the same audio/clock pair.
+  function receive(type,id,event,source,at,restoring,coalesced=false,raw=false){
+    if(disposed||!isPlaying())return false;
+    if(type!==DOWN&&!tracked.has(id))return false;
     if(event.cancelable)event.preventDefault();
     const time=stamp(event.timeStamp,at);
-    if(type===CANCEL){
-      tracked.delete(id);append(type,id,time);transition(type);return;
-    }
-    const p=point(source);
-    if(!p||!(p.width>0&&p.height>0)||!Number.isFinite(p.x+p.y)){
-      if(type!==DOWN){tracked.delete(id);append(CANCEL,id,time);transition(CANCEL)}
-      return;
-    }
-    if(type===DOWN){
-      if(p.inside===false)return;
-      if(isPause(p)){onPause();return}
-      tracked.add(id);
-      if(pointer)try{el.setPointerCapture(id)}catch{}
-    }else if(type===UP)tracked.delete(id);
+    if(type===CANCEL)return cancel(id,time,restoring);
+    if(type===DOWN&&tracked.has(id)){counts.duplicates++;return false}
+    let last=null;
     if(type===MOVE&&coalesced){
-      let history=null,last=null;
+      // A raw update also appears in the later, frame-aligned pointermove.
+      // The raw stream is authoritative only after it actually supplies data.
+      const through=raw?-Infinity:(rawSamples.get(id)??-Infinity);
+      if(time<=through){counts.duplicates++;return false}
+      let history=null;
       try{history=source.getCoalescedEvents?.()}catch{}
       if(history)for(const child of history){
         if(child.pointerId!=null&&child.pointerId!==id)continue;
-        const q=point(child);
-        if(!q||!(q.width>0&&q.height>0)||!Number.isFinite(q.x+q.y))continue;
         const t=child.timeStamp>0?Math.min(time,stamp(child.timeStamp,at)):time;
-        last=append(MOVE,id,t,q);counts.history++;
+        if(t<=through)continue;
+        const q=point(child);
+        if(!q||!Number.isFinite(q.x+q.y))continue;
+        // Preserve all measured points before the first exit. Re-entering
+        // the stage does not revive a cancelled contact.
+        if(!inside(q))return cancel(id,t,restoring,true);
+        last=append(MOVE,id,t,q,restoring);counts.history++;
       }
-      // Usually the final member already is the event being dispatched.
-      if(last&&last.time===time&&last.x===f(p.x)&&last.y===f(p.y))return;
+      if(raw){rawSamples.set(id,Math.max(rawSamples.get(id)??-Infinity,time));counts.raw++}
     }
-    append(type,id,time,p);
-    transition(type);
+    const p=point(source);
+    if(!inside(p))return type===DOWN?false:cancel(id,time,restoring,true);
+    if(type===DOWN){
+      if(isPause(p)){onPause();return false}
+      if(isProgress(p)){counts.progress++;return false}
+      tracked.add(id);
+      if(pointer)try{el.setPointerCapture(id)}catch{}
+    }else if(type===UP){
+      tracked.delete(id);rawSamples.delete(id);
+    }
+    // A coalesced batch normally includes the outer event as its final sample.
+    if(last&&last.time===time&&last.x===f(p.x)&&last.y===f(p.y))return false;
+    append(type,id,time,p,restoring);
     if(type===DOWN&&onInput)onInput(p,id);
+    return type!==MOVE;
   }
-  function fromPointer(type,e){
+  function fromPointer(type,e,raw=false){
     if(type===DOWN&&e.pointerType!=='touch'&&e.button!=null&&e.button!==0)return;
     if(type===MOVE&&e.isTrusted&&e.pointerType==='mouse'&&e.buttons===0)type=CANCEL;
-    receive(type,e.pointerId,e,e,clock(),type===MOVE);
+    if(receive(type,e.pointerId,e,e,clock(),frozen(),type===MOVE,raw))transition();
   }
   function fromTouch(type,e){
     if(disposed||!isPlaying())return;
-    const at=clock(),changed=e.changedTouches;
+    const at=clock(),changed=e.changedTouches,restoring=frozen(),token=epoch;
+    let flush=false;
     if(type===CANCEL&&!changed?.length){
-      for(const id of tracked)if(id!==-1)receive(type,id,e,e,at);
-      return;
-    }
-    const token=epoch;
-    for(let i=0;i<(changed?.length||0);i++){
+      for(const id of tracked)if(id!==-1&&receive(type,id,e,e,at,restoring))flush=true;
+    }else for(let i=0;i<(changed?.length||0);i++){
       const t=changed[i];
       if(type===DOWN&&t.target&&t.target!==el&&!el.contains(t.target))continue;
       if(type!==DOWN&&!tracked.has(t.identifier))continue;
       lastTouch=at;
-      receive(type,t.identifier,e,t,at);
-      if(epoch!==token)break;
+      if(receive(type,t.identifier,e,t,at,restoring))flush=true;
+      if(epoch!==token)return;
     }
+    if(flush)transition();
   }
   function fromMouse(type,e){
     if(e.sourceCapabilities?.firesTouchEvents||e.button!==0&&type!==MOVE)return;
     const at=clock();
     if(type===DOWN&&at-lastTouch<800)return;
     if(type===MOVE&&e.buttons===0)type=CANCEL;
-    receive(type,-1,e,e,at);
+    if(receive(type,-1,e,e,at,frozen()))transition();
   }
   if(pointer){
     listen(el,'pointerdown',e=>fromPointer(DOWN,e));
+    if(hasRaw(dom,el))listen(dom,'pointerrawupdate',e=>fromPointer(MOVE,e,true));
     listen(dom,'pointermove',e=>fromPointer(MOVE,e));
     listen(dom,'pointerup',e=>fromPointer(UP,e));
     listen(dom,'pointercancel',e=>fromPointer(CANCEL,e));
-    listen(el,'lostpointercapture',e=>fromPointer(CANCEL,e));
+    listen(el,'lostpointercapture',e=>{
+      if(!el.hasPointerCapture?.(e.pointerId))fromPointer(CANCEL,e);
+    });
   }else{
     listen(el,'touchstart',e=>fromTouch(DOWN,e));
     listen(dom,'touchmove',e=>fromTouch(MOVE,e));
@@ -8950,7 +9151,7 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     if(!tracked.size)return;
     const at=clock();
     for(const id of tracked)append(CANCEL,id,at);
-    tracked.clear();transition(CANCEL);
+    tracked.clear();rawSamples.clear();transition();
   });
   function moved(p,s){return !p||p.windowX!==s.x||p.windowY!==s.y}
   function apply(s,type){
@@ -8960,9 +9161,14 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
       active:1,down:+(type===DOWN),moved:+(type===MOVE&&moved(prev,s))});
     counts.maxFingers=Math.max(counts.maxFingers,active.size);
   }
-  function dispatch(t){
-    previous=t;counts.steps++;
-    step(t,snapshot());
+  function dispatch(t,restoring=false){
+    // Samples received during the countdown restore coverage only. Their
+    // down flags must not leak into the first live frame after a dropped RAF.
+    if(restoring)counts.restored++;
+    else{
+      previous=t;counts.steps++;
+      step(t,snapshot());
+    }
     for(const p of active.values()){p.down=0;p.moved=0}
   }
   function drain(time,frameEnd){
@@ -8970,6 +9176,8 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
     const current=f(time);
     if(current<previous)reset(current);
     const token=epoch;
+    const paused=!!frozen();
+    if(paused)resumeAt=current;
     if(queue.length){
       const at=clock();
       const events=queue;queue=[];
@@ -8997,8 +9205,12 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
         const s=events[index++],t=s.time;
         const age=Math.max(0,at-t);
         counts.lastAgeMs=age;
-        const target=Math.min(current,Math.max(previous,f(current-ageSeconds(age))));
-        if(s.type===UP&&active.has(s.id)&&moved(active.get(s.id),s)){
+        const sampled=f(current-ageSeconds(age));
+        // Native events can be delivered after the countdown finishes. Check
+        // their original time before clamping to the last live judgement.
+        const restoring=paused||s.restoring||sampled<resumeAt;
+        const target=Math.min(current,Math.max(previous,sampled));
+        if(!restoring&&s.type===UP&&active.has(s.id)&&moved(active.get(s.id),s)){
           // Check the finger at its release coordinate before removing it.
           counts.terminal++;
           apply(s,MOVE);dispatch(target);
@@ -9009,19 +9221,19 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
           const from=index-1;
           while(index<events.length){
             const n=events[index];
-            if(n.type!==MOVE||n.time!==t)break;
+            if(n.type!==MOVE||n.time!==t||n.restoring!==s.restoring)break;
             let repeat=false;
             for(let j=from;j<index;j++)if(events[j].id===n.id){repeat=true;break}
             if(repeat)break;
             apply(n,MOVE);index++;counts.merged++;
           }
         }
-        dispatch(target);
+        dispatch(target,restoring);
         if(epoch!==token)return;
       }
     }
     // Native run_song also updates at frame end for held fingers and timeouts.
-    if(frameEnd)dispatch(current);
+    if(frameEnd&&!paused)dispatch(current);
   }
   function update(time=now()){drain(time,true)}
   return {reset,update,dispose,get contacts(){return snapshot()},
@@ -9039,12 +9251,17 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
   if(!chart)throw Error('还没有选择谱面');
   const score=window.DE2Score.create(chart.notes.length),hits=[];
   let stats=score.snapshot(),lastEvent=null,practice=false;
-  let hudLabel,hudLabelTime,hudRank,hudRankTime;
+  let hudLabel,hudLabelTime,hudRank,hudRankTime,hudComboTime;
+  let showCombo=false,showLabel=false,showRank=false;
   const dpi=Math.fround(160*prefs.flickScale/100);
   let w=0,h=0,lastDown='';
-  function trace(n,t,reason){
+  function trace(n,t,reason,first){
     const ms=n?Math.round((t-n.target)*1000):0;
-    lastDown=reason+(n?'  #'+(n.i+1)+'  '+(ms>0?'+':'')+ms+' ms':'');
+    const delta=(ms>0?'+':'')+ms+' ms';
+    if(first){
+      const name=first.duration>0?'滑长按':'滑音';
+      lastDown='首选 #'+(first.i+1)+name+' → '+(n?'回查 #'+(n.i+1)+(n.kind===2?'点滑':'单点')+' '+delta:reason);
+    }else lastDown=reason+(n?'  #'+(n.i+1)+'  '+delta:'');
   }
   function onEvent(e){
     if(e.type==='sound'){audio.requestKeys(e.noteIndex,e.time);return}
@@ -9057,12 +9274,13 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
     stats=score.snapshot();
     lastEvent={...e,grade};
     hits.push(lastEvent);
+    showCombo=true;
     const rank=Math.fround(e.q)>=Math.fround(.999999)?2:e.q>0?1:0;
-    if(rank<hudRank){hudRank=rank;hudRankTime=e.time}
+    if(rank<hudRank){hudRank=rank;showRank=true}
     // A miss breaks the combo. Leave any label already on screen to finish fading out.
     if(grade==='good'||(grade==='perfect'&&stats.combo>=3)){
       hudLabel=grade==='perfect'?'charming':e.error<0?'fast':'slow';
-      hudLabelTime=e.time;
+      showLabel=true;
     }
   }
   const judge=window.DE2Judge.create(chart,{
@@ -9071,11 +9289,13 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
   },onEvent);
   const input=window.DE2Input.create({
     el,point:e=>fs.point(e),now:()=>audio.time,
-    eventMode:prefs.eventMode||'auto',eager:()=>audio.playing&&!audio.returning,
+    eventMode:prefs.eventMode||'auto',eager:()=>audio.playing,
+    frozen:()=>!!(audio.returning||audio.pending),
     // On resuming a held note, restore contacts during the frozen second.
     // The judge only sees them after the clock restarts.
     step:(t,contacts)=>{if(!audio.returning)judge.step(t,contacts)},isPlaying,onPause,
-    isPause:p=>visual.hit(p.x,p.y,p.width,p.height)==='pause'
+    isPause:p=>visual.hit(p.x,p.y,p.width,p.height)==='pause',
+    isProgress:p=>!!visual.isProgress?.(p.x,p.y,p.width,p.height)
   });
   function resize(){
     const width=viewport.clientWidth,height=viewport.clientHeight;
@@ -9091,15 +9311,25 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
     practice=time>0;
     input.reset(time,true);
     hits.length=0;lastEvent=null;lastDown='';
+    hudComboTime=-Infinity;showCombo=showLabel=showRank=false;
     hudLabel=null;hudLabelTime=-Infinity;hudRank=2;hudRankTime=Math.max(0,time);
     score.reset();stats=score.snapshot();judge.reset(time);
   }
   function update(time){
     input.update(time);
+    // The HUD first sees the new value on this frame. Keep the original
+    // event times for scoring, note effects, audio and the diagnostic trace.
+    if(showCombo||showLabel||showRank){
+      const seen=Math.max(0,time);
+      if(showCombo)hudComboTime=stats.combo?seen:-Infinity;
+      if(showLabel)hudLabelTime=seen;
+      if(showRank)hudRankTime=seen;
+      showCombo=showLabel=showRank=false;
+    }
     while(hits.length&&time-hits[0].time>visual.maxTail+.01)hits.shift();
   }
   function view(){
-    return {...stats,practice,hudLabel,hudLabelTime,hudRank,hudRankTime,hits,active:judge.active,states:judge.states,holdTimes:judge.holdTimes,
+    return {...stats,comboTime:hudComboTime,practice,hudLabel,hudLabelTime,hudRank,hudRankTime,hits,active:judge.active,states:judge.states,holdTimes:judge.holdTimes,
       debug:prefs.debug?{last:lastEvent,lastDown,contacts:input.contacts,stats:input.stats,w,h,offset:prefs.judgeOffset,
         threshold:dpi*.16,optimized:prefs.optimized}:null};
   }
@@ -9383,7 +9613,7 @@ function show(info){
   const difficulty=/^[0-4]$/.test(df)?['Easy','Normal','Hard','Expert','Special'][+df]:clean(df);
   const level=clean(info.level);
   const rank=info.practice?0:stats.allPerfect?2:stats.fullCombo?1:0;
-  const tag=info.auto?'AUTO PLAY':info.practice?'练习片段':'';
+  const tag=info.auto?'AUTO PLAY':(info.practice?'练习片段 · ':'')+info.modeName;
   const current=session={stats,rank,tag,title:clean(info.title)||'未命名谱面',artist:clean(info.composer)||clean(info.author),
     difficulty:[difficulty,level?'Lv.'+level:''].filter(Boolean).join('  /  '),onRetry:info.onRetry,onHome:info.onHome};
   summary.textContent=[current.title,current.difficulty,tag,window.DE2Score.resultPercent(stats.score),rank===2?'心动演奏':rank?'余响绕梁':'',
@@ -9456,30 +9686,88 @@ function toast(value){
 }
 if(!A||!V||!R||!S||!window.DE2Fullscreen||!window.DE2Manual||!window.DE2Judge||!window.DE2Input){toast('播放器未能初始化，请在支持 JavaScript 的新版浏览器中打开。');return}
 const isPad=/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1);
-const defaults={speed:6,sudden:0,optimized:false,judgeOffset:0,flickScale:100,debug:false,music:100,piano:100,responsive:true,difference:true,
+const defaults={speed:5,sudden:0,optimized:false,calibrationGroup:'0',audioOffset:0,judgeOffset:0,keepKeys:false,flickScale:100,debug:false,music:100,piano:100,responsive:false,difference:true,
   distinct:true,warnings:true,effects:true,quality:isPad?'2':'1',resolution:'auto',compat:false,eventMode:'auto',monitor:false};
-const settingKey='de2web.options.1',prefs={...defaults};
-const judgementFields=['speed','optimized','responsive','difference','flickScale','judgeOffset','debug','eventMode'];
+const settingKey='de2web.options.2',prefs={...defaults};
+const judgementFields=['speed','optimized','responsive','difference','flickScale','judgeOffset','audioOffset','debug','eventMode'];
+const groups=Array.from({length:3},()=>({audioOffset:0,judgeOffset:0}));
+const calibrationFields=['audioOffset','judgeOffset'];
+const modeName=()=>prefs.optimized?'Hold 改判':'标准判定';
+// Like the APK's two record files, separate scores from the two rulesets.
+// Only a compact chart identifier and a best score are retained locally.
+const ids=new WeakMap(),bestScores=new Map();
+function bestKey(c){
+  if(!ids.has(c)){
+    let a=2166136261,b=5381;
+    const add=v=>{
+      const s=String(v)+'|';
+      for(let i=0;i<s.length;i++){
+        a=Math.imul(a^s.charCodeAt(i),16777619);
+        b=Math.imul(b,33)^s.charCodeAt(i);
+      }
+    };
+    add(A.project?.title);add(c.difficulty);add(c.level);add(c.notes.length);
+    for(const n of c.notes){
+      add(n.time);add(n.pos);add(n.size);add(n.kind);add(n.duration);add(n.speed);add(n.hasSoundList);
+    }
+    ids.set(c,(a>>>0).toString(36)+'-'+(b>>>0).toString(36));
+  }
+  return 'de2web.best.1.'+(prefs.optimized?'adjusted.':'standard.')+ids.get(c);
+}
+function showBest(s){
+  const c=A.chart;
+  show('judgeBest',false);
+  if(!c||!manualMode||!c.notes.length)return;
+  const key=bestKey(c);
+  if(!bestScores.has(key)){
+    let val=null;
+    try{val=localStorage.getItem(key)}catch{}
+    bestScores.set(key,val!==null&&Number.isInteger(+val)&&+val>=0&&+val<=1000000?+val:-1);
+  }
+  let best=bestScores.get(key);
+  if(s&&s.count===s.total&&s.score>best){
+    best=s.score;bestScores.set(key,best);
+    try{localStorage.setItem(key,String(best))}catch{}
+  }
+  if(best>=0){
+    txt('judgeBest',modeName()+' · 本谱最佳 '+S.resultPercent(best));show('judgeBest');
+  }
+}
 function fill(el){
   el.style.setProperty('--fill',100*unit((+el.value- +el.min)/(+el.max- +el.min||1))+'%');
 }
 function changeSettings(save=true){
   const changed=[];
+  if(save&&$('calibrationGroup').value!==prefs.calibrationGroup){
+    const next=groups[+$('calibrationGroup').value];
+    for(const k of calibrationFields)$(k).value=next[k];
+  }
   for(const [key,v] of Object.entries(defaults)){
     const el=$(key),val=typeof v==='boolean'?el.checked:typeof v==='number'?+el.value:el.value;
     if(val!==prefs[key])changed.push(key);
     prefs[key]=val;
     if(el.type==='range'){
       fill(el);
-      q('output[for="'+key+'"]').textContent=key==='speed'?val.toFixed(1):key==='judgeOffset'?(val>0?'+':'')+val+' ms':val+'%';
+      q('output[for="'+key+'"]').textContent=key==='speed'?val.toFixed(1):calibrationFields.includes(key)?(val>0?'+':'')+val+' ms':val+'%';
     }
   }
+  for(const k of calibrationFields)groups[+prefs.calibrationGroup][k]=prefs[k];
+  $('optimizedOther').checked=prefs.optimized;
+  txt('judgeRule',prefs.optimized?'按住长按时仍可点同轨音符。短于 50 ms 的长按起手即结算，同时启用滑音抢判修正。':'开启后可减少长按和滑音抢判。短于 50 ms 的长按会在起手时结算。');
   txt('distanceNote','当前需滑动约 '+(25.6*prefs.flickScale/100).toFixed(1)+' 个网页像素。');
+  if(!save||changed.includes('audioOffset')||changed.includes('keepKeys')){
+    A.setCalibration(prefs.audioOffset,prefs.keepKeys);
+    const muted=A.stats.keysMuted;
+    txt('soundRule',muted?'当前琴音已静音。开启上方选项可恢复，背景音乐不受影响。':'音讯延迟达到 +60 ms 时，默认静音琴键音。');
+    $('soundRule').classList.toggle('warn',muted);
+    if(save&&changed.includes('audioOffset')&&A.chart)refresh();
+  }
   A.volume(prefs.music/100,prefs.piano/100);
   if(!save||!changed.length)return;
-  try{localStorage.setItem(settingKey,JSON.stringify(prefs))}catch{}
+  try{localStorage.setItem(settingKey,JSON.stringify({...prefs,groups}))}catch{}
+  if(changed.includes('optimized'))showBest();
   if(changed.includes('monitor'))clearMeter();
-  if(!visual?.ready||changed.every(k=>['music','piano','compat','monitor'].includes(k)))return;
+  if(!visual?.ready||changed.every(k=>['music','piano','compat','monitor','calibrationGroup','keepKeys'].includes(k)))return;
   if(phase==='ended')home(false);
   if(manual&&changed.some(k=>judgementFields.includes(k))){
     if(running())return;
@@ -9491,6 +9779,10 @@ function changeSettings(save=true){
   prepare();buttons();
 }
 function setSettings(data,save){
+  for(let i=0;i<groups.length;i++)for(const k of calibrationFields){
+    const v=data?.groups?.[i]?.[k];
+    groups[i][k]=Number.isFinite(v)?v:0;
+  }
   for(const [key,def] of Object.entries(defaults)){
     const el=$(key),val=typeof data?.[key]===typeof def?data[key]:def;
     if(el.type==='checkbox')el.checked=val;
@@ -9499,14 +9791,22 @@ function setSettings(data,save){
   changeSettings(save);
 }
 let saved={};
-try{saved=JSON.parse(localStorage.getItem(settingKey)||'{}')}catch{}
+try{saved=JSON.parse(localStorage.getItem(settingKey)||localStorage.getItem('de2web.options.1')||'{}')}catch{}
 setSettings(saved,false);
-$('settings').addEventListener('input',()=>changeSettings());
-$('settings').addEventListener('change',()=>changeSettings());
+function onSetting(e){
+  if(e.target===$('optimizedOther'))$('optimized').checked=e.target.checked;
+  changeSettings();
+}
+$('settings').addEventListener('input',onSetting);
+$('settings').addEventListener('change',onSetting);
 for(const b of document.querySelectorAll('[data-adjust]'))b.onclick=()=>{
   const el=$(b.dataset.adjust);el.value=(Number(el.value)+Number(b.dataset.by)).toFixed(2);changeSettings();
 };
-click('restore',()=>{setSettings(defaults,true);toast('已恢复默认设置')});
+click('restore',()=>{
+  setSettings(defaults,true);
+  try{localStorage.setItem(settingKey,JSON.stringify({...prefs,groups}))}catch{}
+  toast('已恢复默认设置');
+});
 function panel(id){
   if(busy||fs.active)return;
   if(running())pause(false);
@@ -9538,7 +9838,7 @@ function buttons(){
   for(const id of ['chartBtn','musicBtn','skinBtn','modeManual','modeAuto','restore'])$(id).disabled=active||busy;
   $('chartIndex').disabled=!chart||active||busy;
   $('theme').disabled=$('mix').disabled=!ready||active||busy;
-  for(const k of judgementFields)$(k).disabled=active&&manualMode;
+  for(const k of [...judgementFields,'optimizedOther','keepKeys','calibrationGroup'])$(k).disabled=active||busy;
   for(const el of document.querySelectorAll('[data-adjust]'))el.disabled=$(el.dataset.adjust).disabled;
   $('page-fullscreen').disabled=!ready||busy;
   $('page-fullscreen').setAttribute('aria-pressed',String(!!fs?.active));
@@ -9561,6 +9861,7 @@ function buttons(){
     info=finished?'演奏结算':active?(manualMode?'手动演奏':'自动演奏'):phase==='paused'?'已暂停':cover&&opening>0?'首音预览':'谱面预览';
     if(manual?.practice||(!manual&&manualMode&&phase==='ready'&&A.time>0&&A.time<A.duration))info+=' · 片段练习';
   }
+  if(enabled&&manualMode&&prefs.optimized)info+=' · '+modeName();
   if(ready)info+=' · '+presetName(applied);
   txt('status',info);
   hud.setAttribute('aria-label',active?(manualMode?'手动演奏，右上角暂停':'自动演奏，点击暂停'):'谱面预览');
@@ -9568,6 +9869,7 @@ function buttons(){
 }
 function refresh(){
   const p=A.project,c=A.chart,ready=!!visual?.ready;
+  showBest();
   txt('songName',p?.title||'尚未导入谱面');$('songName').title=p?.title||'';
   txt('songMeta',c?[p.composer,c.notes.length+' 个音符',clock(A.duration),!p.hasAudio?'未载入音源':''].filter(Boolean).join('  ·  '):
      p?.hasAudio?'音源已载入，请选择谱面':'支持 DNT、JSON 和 TXT，可拖放文件');
@@ -9592,7 +9894,7 @@ function refresh(){
 }
 function switchMode(enabled){
   if(!idle()||enabled===manualMode)return;
-  resetRun(phase==='ended');manualMode=enabled;buttons();render();
+  resetRun(phase==='ended');manualMode=enabled;showBest();buttons();render();
 }
 click('modeManual',()=>switchMode(true));click('modeAuto',()=>switchMode(false));
 $('chartIndex').onchange=()=>{
@@ -9809,7 +10111,7 @@ function pauseInfo(){
   txt('pauseTitle','已暂停');q('#resumeBtn span').textContent='继续演奏';
   txt('piece',A.project?.title||'');
   show('breakdown',!!manual);show('seekTip',!!manual);
-  txt('pauseSub',manual?(manual.practice?'PRACTICE':'MANUAL PLAY'):'AUTO PLAY');
+  txt('pauseSub',manual?((manual.practice?'PRACTICE':'MANUAL PLAY')+(prefs.optimized?' · HOLD 改判':'')):'AUTO PLAY');
   if(manual){
     const s=manual.stats;
     txt('nPerfect',s.perfect);txt('nEarly',s.early);txt('nLate',s.late);txt('nMiss',s.miss);
@@ -9845,7 +10147,7 @@ function render(){
   try{
     if(A.playing&&manual)manual.update(t);
     stats=visual.draw({time,duration:A.duration,title:A.project?.title||'',
-      difficulty:c?.difficulty,level:c?.level,playing:A.playing,empty:!c,judgement:manual?.view()});
+      difficulty:c?.difficulty,level:c?.level,playing:A.playing,returning:A.returning,wallTime:performance.now()/1000,empty:!c,judgement:manual?.view()});
   }catch(error){
     stopFrames();A.pause();phase='paused';show('preroll',false);buttons();
     toast('绘制失败 · '+(error.message||error));return;
@@ -9899,12 +10201,13 @@ function finish(){
   const s=manual?manual.stats:{score:n?1000000:0,rawScore:n?1000000:0,percent:n?'100%':'0.00%',total:n,count:n,perfect:n,good:0,
     early:0,late:0,miss:0,combo:n,maxCombo:n,fullCombo:n>0,allPerfect:n>0};
   const practice=!!manual?.practice;
+  if(manual&&!practice)showBest(s);
   txt('finalCombo','最高连击　'+s.maxCombo+' / '+s.total);
   manual?.clearTouches(A.time);phase='ended';
   show('pauseLayer',false);show('preroll',false);buttons();
   try{
     R.show({stats:s,title:p.title,composer:p.composer,author:p.author,difficulty:c.difficulty,level:c.level,
-      auto:!manualMode,practice,onRetry:()=>play(true),onHome:()=>home()});
+      auto:!manualMode,practice,modeName:modeName(),onRetry:()=>play(true),onHome:()=>home()});
   }catch(e){
     R.hide();phase='paused';pauseInfo();txt('pauseTitle','演奏结束');show('pauseLayer');buttons();toast(e);
   }
