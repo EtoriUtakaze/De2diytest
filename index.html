@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; font-src data:; base-uri 'none'; form-action 'none'">
-<title>De2 Web · v0.6.1</title>
+<title>De2 Web · v0.6.2</title>
 <style>:root{color-scheme:dark;--muted:#b2aabc;--border:#3c3545;--gold:#f4c989;--fg:#f2eff6;--panel:#1c1921;--control:#2b2632;--edge:#544b5e;--thin:#3a3443;--serif:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;background:#111015;color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Arial,"Liberation Sans",sans-serif;font-synthesis:none;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -806,7 +806,7 @@ html.de2-immersive .sky{display:none}
 <div class="sky" aria-hidden="true"><i></i><b></b></div>
 <main id="home">
  <header class="airbar">
-  <h1><span class="brandmark" aria-hidden="true"></span><span class="brandtext">De2 Web<small>v0.6.1</small></span></h1>
+  <h1><span class="brandmark" aria-hidden="true"></span><span class="brandtext">De2 Web<small>v0.6.2</small></span></h1>
   <nav aria-label="快捷操作">
    <button id="speedQuick" title="设置音符流速"><i aria-hidden="true"></i><span>流速</span><b id="speedValue">5.0</b></button>
    <button id="helpBtn" aria-label="使用说明" title="使用说明"><i aria-hidden="true"></i><span>说明</span></button>
@@ -6362,10 +6362,23 @@ class Gpu {
 const c=.8845809419754015,s=.4663867120489914,F=.5/Math.tan(Math.PI/6),D0=3.5583995312195063,U0=-1.2129514844243543;
 const MAXZ=40, velocity=speed=>3*Math.pow(1.4,.765*speed+2.235);
 const byTime=(a,b)=>a.time-b.time;
-function cutAt(h) {
-  const a=[[0,0,.4,.6221329],[.2486373,.10412356,.282714,.28196877],[.5,.175,.28196877,.74402285],[.75,.4,1.63606,1.63606],[1,1,4.700537,4.700537]];
-  const i=a.findIndex((p,i)=>i>0&&h<=p[0]),l=a[i-1],r=a[i],d=r[0]-l[0],u=(h-l[0])/d;
-  return MAXZ*clamp(1-(l[1]+(r[1]-l[1])*u*u*(3-2*u)+d*u*(1-u)*((1-u)*l[3]-u*r[2])));
+// v0.2.4 ARM64 mode_show_distance (0xA56834). The curve takes
+// the remaining fraction as input and returns normalized world depth.
+const suddenCurve=[
+  [0.0,0.0,0.4000000059604645,0.6221328973770142],
+  [0.24863728880882263,0.1041235625743866,0.2827144265174866,0.28196877241134644],
+  [0.5,0.17499999701976776,0.28196877241134644,0.7440228462219238],
+  [0.75,0.4000000059604645,1.6360605955123901,1.6360605955123901],
+  [1.0,1.0,4.700537204742432,4.700537204742432]
+];
+function cutAt(sudden) {
+  const x=1-clamp(sudden);
+  if(x<=0)return 0;
+  if(x>=1)return MAXZ;
+  const i=suddenCurve.findIndex(p=>x<=p[0]);
+  const l=suddenCurve[i-1],r=suddenCurve[i],d=r[0]-l[0],u=(x-l[0])/d;
+  const y=l[1]+(r[1]-l[1])*u*u*(3-2*u)+d*u*(1-u)*((1-u)*l[3]-u*r[2]);
+  return MAXZ*clamp(y);
 }
 function prepare(chart,opt) {
   const v=velocity(opt.speed),cut=cutAt(opt.sudden);
