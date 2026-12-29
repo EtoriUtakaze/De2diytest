@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; connect-src 'none'; font-src data:; base-uri 'none'; form-action 'none'">
-<title>De2 Web · v0.6.2</title>
+<title>De2 Web · v0.7.0</title>
 <style>:root{color-scheme:dark;--muted:#b2aabc;--border:#3c3545;--gold:#f4c989;--fg:#f2eff6;--panel:#1c1921;--control:#2b2632;--edge:#544b5e;--thin:#3a3443;--serif:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;background:#111015;color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",Arial,"Liberation Sans",sans-serif;font-synthesis:none;-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -806,7 +806,7 @@ html.de2-immersive .sky{display:none}
 <div class="sky" aria-hidden="true"><i></i><b></b></div>
 <main id="home">
  <header class="airbar">
-  <h1><span class="brandmark" aria-hidden="true"></span><span class="brandtext">De2 Web<small>v0.6.2</small></span></h1>
+  <h1><span class="brandmark" aria-hidden="true"></span><span class="brandtext">De2 Web<small>v0.7.0</small></span></h1>
   <nav aria-label="快捷操作">
    <button id="speedQuick" title="设置音符流速"><i aria-hidden="true"></i><span>流速</span><b id="speedValue">5.0</b></button>
    <button id="helpBtn" aria-label="使用说明" title="使用说明"><i aria-hidden="true"></i><span>说明</span></button>
@@ -915,7 +915,8 @@ html.de2-immersive .sky{display:none}
      <label class="switch-row">显示变速提示<input id="warnings" type="checkbox"></label>
      <div class="rule-info">
       <label class="switch-row">Hold 判定调整<input type="checkbox" id="optimized" aria-describedby="judgeRule"></label>
-      <p class="note" id="judgeRule"></p>
+      <label class="switch-row">Web 改判<input type="checkbox" id="webJudge" aria-describedby="judgeRule"></label>
+      <p class="note" id="judgeRule" aria-live="polite"></p>
       <p id="judgeBest" hidden></p>
      </div>
    </div></details>
@@ -962,8 +963,9 @@ html.de2-immersive .sky{display:none}
     <p id="musicName" class="note"></p>
    </div></details>
    <details><summary>其他设置</summary><div class="section-content">
-    <label class="switch-row">判定调整<input type="checkbox" id="optimizedOther" aria-describedby="otherRule"></label>
-    <p class="note" id="otherRule">与「演奏」中的「Hold 判定调整」同步。</p>
+    <label class="switch-row">Hold 判定调整<input type="checkbox" id="optimizedOther" aria-describedby="otherRule"></label>
+    <label class="switch-row">Web 改判<input type="checkbox" id="webJudgeOther" aria-describedby="otherRule"></label>
+    <p class="note" id="otherRule">与「演奏」同步。两项只能开启一项，全部关闭即使用标准判定。</p>
     <p class="note" id="resolutionLock" hidden>极致流畅模式下，渲染长边上限为 960 px。切换至其他模式后恢复原分辨率设置。</p>
     <label class="field" id="resolutionField">渲染分辨率<select id="resolution"><option value="auto">自动</option><option value="960">省电 · 960 px</option><option value="1280">标准 · 1280 px</option><option value="1920">高清 · 1920 px</option><option value="native">原始像素</option></select></label>
     <label class="switch-row">显示帧率与触控统计<input type="checkbox" id="monitor"></label>
@@ -1002,10 +1004,13 @@ html.de2-immersive .sky{display:none}
     <p>手动模式下，按音符的横向位置点击，滑音可提前接住，长按允许换指。点滑要用同一根手指在 200 ms 内滑出足够距离，方向不限。点击右上角的暂停图标可暂停。</p>
     <p>长按暂停后，继续时有一秒时间将手指放回。手动演奏中拖动进度条会清空判定并进入片段练习，按全谱计算达成率。点重来回到完整演奏。</p>
     <p>自动模式下，点击画面可暂停。演奏结束后点击结算画面可跳过动画。外接键盘可用空格播放或暂停，F 切换全屏。</p>
-    <h3>Hold 判定调整</h3>
-    <p>「演奏」中的 Hold 判定调整和「其他」中的判定调整是同一个开关。默认关闭。开启后，新落指会跳过已经按住的长按，短于 50 ms 的普通长按和滑动长按在接住时直接结算。恰好 50 ms 仍走普通流程。</p>
-    <p>开启后，若落指先选中滑音，会再找时间更早且仍可得分的单点或点滑。常规长按允许换指，头部判定时刻过后 300 ms 才开始检查松手。这个开关不会改变普通单点的满判时间窗。</p>
-    <p>两种模式各自保留本谱的手动最佳成绩。自动演奏与片段练习不计入。若浏览器禁止本地存储，记录只保留到页面关闭或刷新。</p>
+    <h3>判定模式</h3>
+    <p>「演奏」和「其他」里的两个开关会同步。默认使用标准判定。开启一种改判会自动关闭另一种，两项都关闭即可恢复标准判定。</p>
+    <p><b>Hold 判定调整</b>　新落指会跳过已经按住的长按，短于 50 ms 的普通长按和滑动长按在接住时直接结算。恰好 50 ms 仍走普通流程。</p>
+    <p>使用 Hold 判定调整时，若落指先选中滑音，会再找时间更早且仍可得分的单点或点滑。常规长按允许换指，头部判定时刻过后 300 ms 才开始检查松手。这个开关不会改变普通单点的满判时间窗。</p>
+    <p><b>Web 改判</b>　滑音和点按分开处理，同一根手指可以在点按时接住滑音。多指同时按下时会协调分配重叠音符，过早的点按不会提前消耗得分窗外的音符。</p>
+    <p>Web 改判保留点按的 ±50 ms 满判窗和 ±120 ms 得分边界。极窄键带触控辅助。滑音按接触时间判定，不受单音倍率影响。落指对准当前滑音时，下一拍尚未进入满判窗的键会留给下一次点按。长按允许换指，同一指可以维持覆盖范围内的多条长按。时长不超过 50 ms 的长按按起手结算，超过则按实际覆盖时间计分，最多允许提前 50 ms 松开，短长按的宽限不超过自身时长的一半。</p>
+    <p>三种模式各自保留本谱的手动最佳成绩。自动演奏与片段练习不计入。若浏览器禁止本地存储，记录只保留到页面关闭或刷新。</p>
     <h3>延迟校正</h3>
     <p>三组设定分别记住音讯延迟与触控判定，可给扬声器和耳机分开设置。调节音讯延迟让画面跟上背景音乐，再用触控判定修正早晚。没有背景音乐且琴音被静音时，可开启「始终开启弹奏音效」。</p>
     <h3>手动判定与性能</h3>
@@ -1833,7 +1838,7 @@ const PE2Hud=function(pack){
     }
     const pad=7,small=debug.h<365,top=Math.round(Math.min(debug.h*.25,Math.max(38,debug.h*.13)));
     const f=small?10:Math.min(14,Math.max(11,debug.w*.012));
-    const rows=[(debug.optimized?'调整开':'调整关')+'   '+stats.active+' 指   '+stats.lastAgeMs.toFixed(1)+' ms',
+    const rows=[(debug.webJudge?'Web 改判':debug.optimized?'Hold 改判':'标准判定')+'   '+stats.active+' 指   '+stats.lastAgeMs.toFixed(1)+' ms',
       '落指 '+stats.downs+'   取消 '+stats.cancelled+'   '+stats.mode,
       debug.lastDown||'等待落指',
       '偏移 '+(debug.offset>0?'+':'')+debug.offset+' ms   点滑 '+debug.threshold.toFixed(1)+' px'];
@@ -9376,6 +9381,408 @@ function create(chart,opts={},emit=()=>{}){
 }
 window.DE2Judge=Object.freeze({create});
 })();
+
+/* Web judgement, revision 1. This module owns its queues, accepts only the
+   current session's input, and emits the existing manual/score event format. */
+(() => {
+'use strict';
+const US=1000000, PERFECT=50000, HIT=120000, EARLY=33000, LATE=120000;
+const CHANGE=25000, SWEEP=48000, FLICK=200000, SHORT=50000;
+const seconds=t=>t/US, us=t=>Math.round(t*US);
+const epsilon=0.000001;
+const order=(a,b)=>a.t-b.t||a.x-b.x||a.kind-b.kind||a.size-b.size||a.d-b.d||a.i-b.i;
+const byFinger=(a,b)=>a.x-b.x||a.p.windowY-b.p.windowY||a.p.id-b.p.id;
+const byResult=(a,b)=>a.at-b.at||order(a,b);
+const same=(p,r)=>r.id===p.id&&r.gen===p.generation;
+const onset=dt=>dt<=PERFECT?1:Math.max(0,(HIT-dt)/(HIT-PERFECT));
+// Fold only representational noise from the imported single-precision clocks.
+function delta(t,n){
+ const v=Math.abs(t-n.t);
+ if(Math.abs(v-PERFECT)<=n.noise)return PERFECT;
+ if(Math.abs(v-HIT)<=n.noise)return HIT;
+ return v;
+}
+function create(chart,opts={},emit=()=>{}){
+ const offset=us(opts.judgeOffset||0),v=3*Math.pow(1.4,.765*(opts.speed||5)+2.235);
+ let scale=opts.scale||1, threshold=(opts.densityDpi||160)*.16, unit=200,minRadius=.08;
+ const taps=[],slides=[],N=chart.notes.length;
+ const states=new Uint8Array(N),active=new Uint8Array(N),holdTimes=new Float64Array(N);
+ for(let i=0;i<N;i++){
+  const a=chart.notes[i],kind=a.kind|0,base=us(a.time),t=base+offset;
+  const d=kind===2?0:Math.max(0,us(a.duration||0)),size=a.size>0?a.size:.1;
+  const noise=Math.min(100,Math.max(1,Math.ceil(Math.abs(t)*6e-8)));
+  const n={i,kind,x:a.pos||0,size,t,target:seconds(t),base,d,end:t+d,noise,
+    until:Math.min(t+HIT-noise,d?t+d:Infinity),
+    velocity:v*(opts.difference!==false&&a.speed>0?a.speed:1),
+    seen:false,heard:false,at:0,value:0,err:0,dir:null,begin:0,lost:Infinity,holes:0,
+    head:0,owner:null,cost:Infinity,from:null,stamp:0,mark:0};
+  (kind===1?slides:taps).push(n);
+ }
+ taps.sort(order);slides.sort(order);
+ for(let a=0;a<taps.length;a++)taps[a].index=a;
+ const hasSmall=taps.some(n=>n.size<.30);
+ const holds=[],flicks=[],settled=[],strokes=[],downs=[],rows=[],old=[],changes=[];
+ let ti=0,si=0,te=0,se=0,skip=0,clock=-Infinity,previous=-Infinity,near=0,round=0;
+ function setScale(s,dpi,w,h){
+  scale=s>0?s:1;threshold=(dpi>0?dpi:160)*.16;
+  if(h>0)unit=h*.5/Math.tan(Math.PI/6)/3.5583995312195063;
+  minRadius=Math.min(.30,16/(unit*scale));
+ }
+ function clearTouches(){
+  old.length=0;previous=-Infinity;
+  for(let i=0;i<flicks.length;i++){const n=flicks[i];n.keys.length=0;n.resume=true}
+ }
+ function reset(time=-Infinity){
+  clock=Number.isFinite(time)?us(time):-Infinity;
+  previous=-Infinity;ti=si=te=se=near=skip=0;
+  states.fill(0);active.fill(1);holdTimes.fill(0);
+  holds.length=flicks.length=settled.length=old.length=downs.length=changes.length=0;
+  for(const list of [taps,slides])for(let i=0;i<list.length;i++){
+   const n=list[i];n.seen=n.heard=false;n.owner=n.from=null;n.stamp=n.mark=0;
+   n.lost=Infinity;n.holes=0;n.dir=null;n.keys=null;n.resume=false;
+   if(n.until<=clock){states[n.i]=2;active[n.i]=0;skip++}
+  }
+  while(ti<taps.length&&states[taps[ti].i])ti++;
+  while(si<slides.length&&states[slides[si].i])si++;
+  te=ti;se=si;
+  return skip;
+ }
+ function send(type,n,q,at,err=0,dir=null){
+  emit({type,noteIndex:n.i,q,time:seconds(at),delta:seconds(at-n.t),error:seconds(err),dir,
+   kind:n.kind,duration:seconds(n.d),target:seconds(n.t),base:seconds(n.base)});
+ }
+ function sound(n,t){if(!n.heard){n.heard=true;send('sound',n,1,t)}}
+ function finish(n,value,at,err=0,dir=null){
+  if(states[n.i]===2)return;
+  active[n.i]=0;states[n.i]=2;
+  n.at=at;n.value=value;n.err=err;n.dir=dir;settled.push(n);
+ }
+ function commit(){
+  if(settled.length>1)settled.sort(byResult);
+  for(let i=0;i<settled.length;i++){
+   const n=settled[i];send('judged',n,n.value,n.at,n.err,n.dir);n.dir=null;
+  }
+  settled.length=0;
+ }
+ function start(n,t,q){
+  sound(n,t);
+  if(n.d<=SHORT){finish(n,q,t,t-n.t);return}
+  n.begin=t;n.head=q;n.lost=Infinity;n.holes=0;
+  states[n.i]=1;holdTimes[n.i]=seconds(t);holds.push(n);
+  send('holdStarted',n,q,t);
+ }
+ function cover(n,contacts){
+  const rad=Math.max(n.size,minRadius)+epsilon;
+  for(let j=0;j<contacts.length;j++){
+   const p=contacts[j];
+   if(p.active&&Math.abs(p.laneX/scale-n.x)<=rad)return true;
+  }
+  return false;
+ }
+ function sustain(t,contacts,from=0){
+  let count=from;
+  for(let j=from;j<holds.length;j++){
+   const n=holds[j];
+   // Short gaps permit hand-off. Uncovered intervals never earn hold credit.
+   if(n.lost!==Infinity&&t<n.end&&t-n.lost<=CHANGE&&cover(n,contacts)){
+    n.holes+=Math.max(0,t-Math.max(n.t,n.lost));n.lost=Infinity;
+   }
+   if(n.lost===Infinity&&t<n.end&&!cover(n,contacts))n.lost=t;
+   if(t>=n.end||t-n.lost>CHANGE){
+    if(n.lost<n.t&&n.begin<n.t&&n.kind===0&&t<n.until){
+     // An aborted early hold has used no on-chart contact. A fresh press
+     // can still start it without replaying the same instrument sample.
+     states[n.i]=0;holdTimes[n.i]=0;n.seen=false;ti=Math.min(ti,n.index);
+     continue;
+    }
+    const stop=Math.min(n.lost,n.end);
+    const covered=Math.max(0,stop-Math.max(n.t,n.begin)-n.holes);
+    // Retain 50 ms of tail tolerance, without waiving more than half a short hold.
+    const needed=n.d-Math.min(PERFECT,n.d*.5);
+    const q=Math.min(n.head,covered/needed,1);
+    finish(n,q,Math.max(n.t,Math.min(n.end,n.lost+CHANGE)),n.head<1?n.begin-n.t:stop-n.end);
+   }else holds[count++]=n;
+  }
+  holds.length=count;
+ }
+ function bind(n,p,t){
+  n.keys.push({id:p.id,gen:p.generation,x:p.windowX,y:p.windowY,t});
+ }
+ function gestures(t,contacts){
+  let count=0;
+  for(let j=0;j<flicks.length;j++){
+   const n=flicks[j],keys=n.keys;
+   if(n.resume){
+    n.resume=false;
+    for(let a=0;a<contacts.length;a++){
+     const p=contacts[a];
+     if(p.active&&!p.down&&Math.abs(p.laneX/scale-n.x)<=Math.max(n.size,minRadius)){
+      bind(n,p,t);break;
+     }
+    }
+   }
+   let keep=0,won=false;
+   for(let a=0;a<keys.length;a++){
+    const r=keys[a];if(t-r.t>FLICK)continue;
+    for(let b=0;b<contacts.length;b++){
+     const p=contacts[b];
+     if(!p.active||!same(p,r)||(p.generation===undefined&&p.down&&r.t<t))continue;
+     const x=p.windowX-r.x,y=p.windowY-r.y,len2=x*x+y*y;
+     if(len2+0.001>=threshold*threshold){
+      const m=Math.sqrt(len2)||1;
+      finish(n,n.head,t,n.begin-n.t,[x/m,y/m]);won=true;
+     }else keys[keep++]=r;
+     break;
+    }
+    if(won)break;
+   }
+   keys.length=keep;
+   if(won||!keep){
+    if(!won){
+     // A lift before the beat can abort a tentative Flick. A later attempt
+     // must use a fresh down, never the old displacement or a second sound.
+     if(t<n.t){n.seen=false;ti=Math.min(ti,n.index)}
+     else finish(n,0,Math.min(t,n.begin+FLICK));
+    }
+    n.keys=null;
+   }else flicks[count++]=n;
+  }
+  flicks.length=count;
+ }
+ // A real hit takes priority over any small-key assistance.
+ function assist(n,x,t,dt){
+  if(n.size>=.30)return false;
+  if(Math.abs(x-n.x)<=minRadius+epsilon)return true;
+  if(dt>PERFECT)return false;
+  const dz=seconds(n.base-t),z=dz*n.velocity*(dz<0?.1:1);
+  if(z>=40||z< -1)return false;
+  const proj=3.5583995312195063/(3.5583995312195063+.8845809419754015*z);
+  return Math.abs(x-n.x*proj)<=Math.max(minRadius,Math.min(.16,n.size*proj));
+ }
+ function deferPointer(time,p){
+  const t=us(time),x=p.laneX/scale;
+  let num=0;
+  for(let k=ti;k<taps.length;k++){
+   const n=taps[k];if(n.t>=t+HIT)break;
+   if(states[n.i]||n.seen||t>=n.until||delta(t,n)>=HIT)continue;
+   if(Math.abs(x-n.x)<=n.size+epsilon&&++num>1)return true;
+  }
+  return false;
+ }
+ function act(r,n){
+  const t=r.t,p=r.p,q=onset(delta(t,n));
+  n.seen=true;
+  if(n.kind===2){
+   n.head=q;n.begin=t;n.keys=[];n.firstX=r.x;n.fromSlide=onSlide(r.x,t);bind(n,p,t);flicks.push(n);sound(n,t);
+  }else if(n.d>0)start(n,t,q);
+  else {sound(n,t);finish(n,q,t,t-n.t)}
+  if(opts.trace)opts.trace(n,seconds(t),r.soft?'窄键辅助':n.kind===2?'点滑起手':n.d?'长按起手':'单点命中');
+ }
+ // Each row stores a down and its sparse edges. The common single-down case
+ // merely chooses the best edge. Only contested components need reallocation.
+ // A contact right on a current slide is not an intentional early Good
+ // on the following beat. It can still strike an overlapping perfect or
+ // a late tap. Use the chart's timing index, independent of render/update phase.
+ function onSlide(x,t){
+  for(let a=near;a<slides.length;a++){
+   const n=slides[a];
+   if(n.t>t+EARLY)break;
+   if(Math.abs(n.t-t)<=EARLY&&Math.abs(n.x-x)<=Math.min(n.size,.25)+epsilon)return true;
+  }
+  return false;
+ }
+ function collect(r,soft){
+  const t=r.t,x=r.x;r.n=0;r.best=null;r.low=Infinity;r.soft=soft;
+  for(let a=ti;a<te;a++){
+   const n=taps[a];
+   if(n.seen||states[n.i]||t>=n.until)continue;
+   const dx=Math.abs(n.x-x),dt=delta(t,n);
+   if(dt>=HIT)continue;
+   if(soft?!assist(n,x,t,dt):dx>n.size+epsilon)continue;
+   if(n.t>t&&dt>PERFECT&&(r.slideHit??=onSlide(x,t)))continue;
+   const cost=(dt>PERFECT?1000:0)+dt*.001+Math.min(8,dx/Math.min(1.25,Math.max(.5,n.size)))*10+Math.min(n.size,10)*.001;
+   r.notes[r.n]=n;r.costs[r.n++]=cost;
+   if(cost<r.low){r.best=n;r.low=cost}
+  }
+ }
+ const queue=[];
+ // Shortest augmenting paths in the reachable component. Reverse edges
+ // undo tentative assignments only; no audio/score is emitted until final.
+ function augment(root){
+  if(!root.best)return;
+  if(!root.best.owner){root.pick=root.best;root.price=root.low;root.best.owner=root;return}
+  const key=++round;
+  queue.length=0;queue.push(root);root.dist=0;root.inQ=key;root.visit=key;
+  let end=null,low=Infinity;
+  for(let q=0;q<queue.length;q++){
+   const r=queue[q];r.inQ=0;
+   for(let k=0;k<r.n;k++){
+    const n=r.notes[k];if(r.pick===n)continue;
+    const nd=r.dist+r.costs[k];
+    if(n.mark===key&&nd>=n.cost-1e-9)continue;
+    n.mark=key;n.cost=nd;n.from=r;
+    const prev=n.owner;
+    if(!prev){if(nd<low){low=nd;end=n}continue}
+    const d=nd-prev.price;
+    if(prev.visit===key&&d>=prev.dist-1e-9)continue;
+    prev.dist=d;prev.visit=key;
+    if(prev.inQ!==key){prev.inQ=key;queue.push(prev)}
+   }
+  }
+  if(!end)return;
+  while(end){
+   const r=end.from,old=r.pick;
+   r.pick=end;r.price=end.cost-r.dist;end.owner=r;end=old;
+  }
+ }
+ function match(soft){
+  let candidates=0;
+  for(let j=0;j<downs.length;j++){
+   const r=downs[j];if(r.done)continue;
+   collect(r,soft);if(!r.best)continue;
+   candidates++;
+   if(downs.length>1)for(let k=0;k<r.n;k++)r.notes[k].owner=null;
+  }
+  if(!candidates)return;
+  if(downs.length===1){
+   const r=downs[0];let n=r.best;
+   // Independent callbacks cannot reassign an already sounded note. Save the
+   // wide key for an outside finger if a simultaneous narrower tap fits.
+   if(n.kind===0&&n.d===0)for(let i=0;i<r.n;i++){
+    const m=r.notes[i];
+    if(!m.kind&&!m.d&&m.t===n.t&&m.size<n.size)n=m;
+   }
+   r.done=true;act(r,n);return;
+  }
+  // Stable closest choices first for surplus touches on the same key.
+  const pending=changes;pending.length=0;
+  for(let j=0;j<downs.length;j++){
+   const r=downs[j];if(!r.done&&r.best)pending.push(r);
+  }
+  if(pending.length>1)pending.sort((a,b)=>a.low-b.low||a.n-b.n||byFinger(a,b));
+  for(let j=0;j<pending.length;j++)augment(pending[j]);
+  for(let j=0;j<pending.length;j++){
+   const r=pending[j];
+   if(r.pick){r.done=true;act(r,r.pick);r.pick.owner=null}
+  }
+ }
+ function presses(t,contacts){
+  downs.length=0;
+  for(let i=0;i<contacts.length;i++){
+   const p=contacts[i];if(!p.active||!p.down)continue;
+   const j=downs.length;
+   const r=rows[j]||(rows[j]={notes:[],costs:[]});
+   r.x=p.laneX/scale;r.t=Number.isFinite(p.downTime)?Math.min(t,us(p.downTime)):t;
+   r.slideHit=null;r.p=p;r.pick=null;r.done=false;downs.push(r);
+  }
+  if(!downs.length)return;
+  match(false);
+  if(hasSmall)for(let j=0;j<downs.length;j++)if(!downs[j].done){match(true);break}
+  for(let j=0;j<downs.length;j++){
+   const r=downs[j];if(r.done)continue;
+   // A spare simultaneous press may be the moving finger for a wide Flick.
+   // Do not transfer after release or allow a stale identifier to resume it.
+   let alt=null,best=Infinity;
+   for(let k=0;k<flicks.length;k++){
+    const n=flicks[k],d=Math.abs(n.x-r.x);
+    if(d>n.size+epsilon||d>=best)continue;
+    if(Math.abs(r.t-n.begin)>2000&&!((n.begin<n.t||n.fromSlide)&&r.t<=n.t+PERFECT&&d<=Math.abs(n.x-n.firstX)))continue;
+    alt=n;best=d;
+   }
+   if(alt)bind(alt,r.p,r.t);
+   if(opts.trace)opts.trace(alt,seconds(r.t),alt?'点滑同刻候选':'未匹配点按');
+  }
+ }
+ // Intersect a real contact interval with the calibrated slide window.
+ // Reuse last samples, cut on cancellation or a change of finger generation.
+ function contactsAt(n,t,contacts){
+  // A sustained slide requires real coverage at or after the head.
+  // A stray pre-touch must never close it before it becomes playable.
+  const lo=n.d>SHORT?n.t:n.t-EARLY,hi=n.until,rad=Math.max(n.size,minRadius)+epsilon;
+  let first=Infinity;
+  for(let a=0;a<contacts.length;a++){
+   const p=contacts[a];if(!p.active)continue;
+   const at=p.down&&Number.isFinite(p.downTime)?us(p.downTime):t;
+   if(at>=lo&&at<hi&&Math.abs(p.laneX/scale-n.x)<=rad)first=Math.min(first,at);
+  }
+  if(previous===-Infinity||previous>=hi||t<lo)return first;
+  const gap=t-previous;
+  for(let a=0;a<old.length;a++){
+   const r=old[a],left=r.x-n.x;
+   let b=0;
+   for(;b<contacts.length;b++){
+    const p=contacts[b];if(p.active&&!p.down&&same(p,r))break;
+   }
+   const dx=b<contacts.length?contacts[b].laneX/scale-r.x:0;
+   const start=Math.max(previous,lo);
+   if(gap<=SWEEP&&dx!==0){
+    const u=(-rad-left)/dx,w=(rad-left)/dx;
+    const entry=Math.max(0,Math.min(u,w)),exit=Math.min(1,Math.max(u,w));
+    if(entry<=exit){
+     const a0=Math.max(start,previous+entry*gap);
+     if(a0<=previous+exit*gap&&a0<hi)first=Math.min(first,Math.round(a0));
+    }
+   }else if(Math.abs(left)<=rad&&start<hi&&start<=t){
+    first=Math.min(first,start);
+   }
+  }
+  return first;
+ }
+ function savePositions(t,contacts){
+  let count=0;
+  for(let j=0;j<contacts.length;j++){
+   const p=contacts[j];if(!p.active)continue;
+   const r=strokes[count]||(strokes[count]={});
+   r.id=p.id;r.gen=p.generation;r.x=p.laneX/scale;old[count++]=r;
+  }
+  old.length=count;previous=t;
+ }
+ function slideStep(t,contacts){
+  while(se<slides.length&&slides[se].t<=t+EARLY)se++;
+  for(let j=si;j<se;j++){
+   const n=slides[j];
+   if(states[n.i])continue;
+   if(!n.seen&&(old.length||contacts.length)){
+    const contact=contactsAt(n,t,contacts);
+    if(contact<n.until){
+     n.seen=true;
+     if(n.d){start(n,contact,1);continue}
+     n.begin=Math.max(n.t,contact);
+    }
+   }
+   if(n.seen){
+    if(t>=n.begin){sound(n,n.begin);finish(n,1,n.begin)}
+   }else if(t>=n.until)finish(n,0,n.until);
+  }
+  while(si<se&&states[slides[si].i])si++;
+ }
+ function step(time,contacts=[]){
+  if(!Number.isFinite(time))return;
+  const t=clock=Math.max(clock,us(time));
+  let earliest=t;
+  for(let j=0;j<contacts.length;j++){
+   if(contacts[j].down&&Number.isFinite(contacts[j].downTime))earliest=Math.min(earliest,us(contacts[j].downTime));
+  }
+  // Check old holds before collecting presses. A retried early hold
+  // must not depend on whether a render tick arrived between the downs.
+  if(holds.length)sustain(t,contacts);
+  const continuing=holds.length;
+  while(near<slides.length&&slides[near].t<earliest-EARLY)near++;
+  while(te<taps.length&&taps[te].t<t+HIT)te++;
+  for(let j=ti;j<te;j++){
+   const n=taps[j];if(!n.seen&&!states[n.i]&&n.until<=earliest)finish(n,0,n.until);
+  }
+  while(ti<te&&(taps[ti].seen||states[taps[ti].i]))ti++;
+  presses(t,contacts);
+  if(flicks.length)gestures(t,contacts);
+  slideStep(t,contacts);
+  if(holds.length>continuing)sustain(t,contacts,continuing);
+  savePositions(t,contacts);commit();
+ }
+ return {step,reset,setScale,clearTouches,deferPointer,states,active,holdTimes,get skipped(){return skip},get time(){return seconds(clock)}};
+}
+window.DE2WebJudge=Object.freeze({create});
+})();
 </script>
 <script>/* Manual score and HUD conversion for De2 0.2.4, ARM64.
    The judge is the only source of settled notes. Sounds and long-note starts
@@ -9777,6 +10184,379 @@ function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=
 }
 window.DE2Input=Object.freeze({create,lane,scale});
 })();
+
+// Web-only collector. Use the original stage transform, keep input selection
+// and event ownership private to the active session.
+(()=>{
+'use strict';
+const {lane,scale}=window.DE2Input;
+const DOWN=0,MOVE=2,UP=3,CANCEL=4;
+function hasRaw(dom,el){
+  return dom.isSecureContext!==false&&('onpointerrawupdate' in dom||'onpointerrawupdate' in el);
+}
+function pickMode(dom,el,requested){
+  if(!dom.PointerEvent)return 'touch';
+  if(requested==='pointer')return 'pointer';
+  const touches='ontouchstart' in dom||'ontouchstart' in el||typeof dom.TouchEvent==='function';
+  if(!touches)return 'pointer';
+  if(requested==='touch')return 'touch';
+  const n=dom.navigator||{},ua=n.userAgent||'',platform=n.platform||'';
+  const appleMobile=/iPhone|iPad|iPod/.test(ua+' '+platform)||
+    (n.maxTouchPoints>1&&(/Macintosh/.test(ua)||/^Mac/.test(platform)));
+  const safari=(n.standalone===true||(/Safari\//.test(ua)&&/Version\//.test(ua)))&&
+    !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome\/|Chromium\/|DuckDuckGo/.test(ua);
+  // Modern Pointer Events implementations may expose measured intermediate
+  // points. On older mobile Safari use changedTouches instead of a second feed.
+  const history=dom.isSecureContext!==false&&typeof dom.PointerEvent.prototype?.getCoalescedEvents==='function';
+  return appleMobile&&safari&&!history&&!hasRaw(dom,el)?'touch':'pointer';
+}
+function create({el,point,now,step,isPlaying=()=>true,onPause=()=>{},isPause=()=>false,
+                 clock=()=>performance.now(),timeOrigin=window.performance?.timeOrigin,
+                 onInput=null,eager=()=>false,eventMode='auto',isProgress=()=>false,frozen=()=>false,
+                 deferPointer=null}){
+  if(!el||typeof point!=='function'||typeof now!=='function'||typeof step!=='function')
+    throw Error('缺少手动判定输入参数');
+  const dom=el.ownerDocument?.defaultView||window;
+  const active=new Map(),tracked=new Set(),rawSamples=new Map(),listeners=[];
+  let generation=0,layoutScale=1,layoutWidth=0,layoutHeight=0;
+  // Keep a stationary contact on the same lane when browser chrome changes.
+  // Its CSS displacement remains the actual measured one for Flick.
+  function resize(w,h,ratio=1){
+    if(!(w>0&&h>0&&ratio>0)||w===layoutWidth&&h===layoutHeight&&ratio===layoutScale)return;
+    if(ratio!==layoutScale)for(const [id,p] of active){
+      active.set(id,{...p,laneX:p.laneX*ratio/layoutScale});
+    }
+    layoutWidth=w;layoutHeight=h;layoutScale=ratio;
+  }
+  // Select a single touch stream for this session. iPadOS can send a desktop UA.
+  const pointer=pickMode(dom,el,eventMode)==='pointer';
+  const origin=Number.isFinite(timeOrigin)?timeOrigin:Date.now()-clock();
+  const counts={samples:0,downs:0,merged:0,history:0,terminal:0,cancelled:0,discarded:0,
+    steps:0,lastAgeMs:0,maxFingers:0,earlyBatches:0,raw:0,outside:0,progress:0,
+    duplicates:0,frozen:0,restored:0,late:0,maxLateMs:0,deferred:0};
+  let previous=-Infinity,resumeAt=-Infinity,queue=[],reorder=false,disposed=false,epoch=0,lastTouch=-Infinity;
+  let pending=null;
+  function clearPending(){
+    if(pending!==null)dom.clearTimeout(pending);
+    pending=null;
+  }
+  const snapshot=()=>Array.from(active.values(),p=>({...p}));
+  function listen(node,name,callback){
+    const opt={capture:true,passive:false};
+    node.addEventListener(name,callback,opt);
+    listeners.push(()=>node.removeEventListener(name,callback,opt));
+  }
+  function reset(t=now(),newRun=false){
+    epoch++;
+    clearPending();
+    // Preserve telemetry across pause/resume, clear it on retry or a new seek.
+    if(newRun===true)for(const key of Object.keys(counts))counts[key]=0;
+    const ids=Array.from(tracked);
+    tracked.clear();rawSamples.clear();active.clear();queue.length=0;reorder=false;
+    previous=Number.isFinite(t)?t:-Infinity;
+    resumeAt=frozen()?previous:-Infinity;
+    if(pointer)for(const id of ids)try{
+      if(el.hasPointerCapture?.(id))el.releasePointerCapture(id);
+    }catch{}
+  }
+  function dispose(){
+    if(disposed)return;
+    disposed=true;
+    for(const dispose of listeners)dispose();
+    listeners.length=0;reset(0);
+  }
+  // Browser event timestamps can be either monotonic ms or epoch ms. Use them
+  // only to measure age. The project time is always supplied by the audio clock.
+  function stamp(value,at){
+    if(!(value>0&&Number.isFinite(value)))return at;
+    let t=value>1e11?value-origin:value;
+    if(t<0||!Number.isFinite(t))return at;
+    return Math.min(at,Math.max(at-60000,t));
+  }
+  const samePoint=(a,b)=>a&&b&&a.x===b.x&&a.y===b.y;
+  const seen=(ref,t,p)=>ref&&(t<ref.time||(t===ref.time&&samePoint(ref,p)));
+  function append(type,id,time,p,restoring=frozen()){
+    const last=queue[queue.length-1];
+    if(type===MOVE&&last?.type===MOVE){
+      if(id===last.id&&time===last.time&&restoring===last.restoring&&samePoint(last,p)){
+        counts.duplicates++;return last;
+      }
+      if(time<last.time)reorder=true;
+    }
+    if(queue.length>=8192){
+      // Preserve down/up boundaries and actual turns. Under exceptional
+      // pressure skip only interior points on the same pointer's move run.
+      let write=0;
+      for(let k=0;k<queue.length;k++){
+        const a=queue[k],prev=queue[write-1],next=queue[k+1];
+        if(a.type===MOVE&&prev?.type===MOVE&&next?.type===MOVE&&prev.id===a.id&&next.id===a.id&&
+           !((a.x-prev.x)*(next.x-a.x)<0||(a.y-prev.y)*(next.y-a.y)<0)&&k%2){
+          counts.discarded++;continue;
+        }
+        queue[write++]=a;
+      }
+      queue.length=write;
+      // Interleaved or all-turn streams can be losslessly drained if live.
+      if(write>=8192&&eager())transition();
+    }
+    const e={type,id,time,restoring,x:p?.x||0,y:p?.y||0,w:p?.width,h:p?.height};
+    queue.push(e);counts.samples++;
+    if(restoring)counts.frozen++;
+    if(type===DOWN)counts.downs++;
+    if(type===CANCEL)counts.cancelled++;
+    return e;
+  }
+  // A transition also ends the preceding run of pointer moves. Submit that
+  // run and this transition immediately to avoid an extra frame of piano latency.
+  // Do not dispatch a frame-end tick here: another sample in this browser batch
+  // may still precede the current audio clock.
+  function transition(){
+    if(!eager()||!queue.length)return;
+    const time=now();
+    if(!Number.isFinite(time)||time<previous)return;
+    counts.earlyBatches++;
+    drain(time,false);
+  }
+  function inside(p){
+    // The native presentation rectangle includes the left/top boundary only.
+    return p&&p.inside!==false&&Number.isFinite(p.x+p.y)&&p.x>=0&&p.y>=0&&p.x<p.width&&p.y<p.height;
+  }
+  function cancel(id,time,restoring,outside=false){
+    if(outside)counts.outside++;
+    tracked.delete(id);rawSamples.delete(id);
+    append(CANCEL,id,time,null,restoring);
+    return true;
+  }
+  // Returns true if the newly queued samples end in a transition. A TouchList
+  // is drained once, so all changed fingers use the same audio/clock pair.
+  function receive(type,id,event,source,at,restoring,coalesced=false,raw=false){
+    if(disposed||!isPlaying())return false;
+    if(type!==DOWN&&!tracked.has(id))return false;
+    if(event.cancelable)event.preventDefault();
+    const time=stamp(event.timeStamp,at);
+    if(type===CANCEL)return cancel(id,time,restoring);
+    if(type===DOWN&&tracked.has(id)){counts.duplicates++;return false}
+    let last=null;
+    const mirrored=type===MOVE&&coalesced&&!raw?rawSamples.get(id):null;
+    // Some browsers quantize samples to the same millisecond. A different
+    // coordinate at the same stamp is a real point, not a duplicate.
+    if(type===MOVE&&coalesced){
+      let history=null;
+      try{history=source.getCoalescedEvents?.()}catch{}
+      if(history)for(const child of history){
+        if(child.pointerId!=null&&child.pointerId!==id)continue;
+        const t=child.timeStamp>0?Math.min(time,stamp(child.timeStamp,at)):time;
+        const q=point(child);
+        if(!q||!Number.isFinite(q.x+q.y)||seen(mirrored,t,q))continue;
+        if(!inside(q))return cancel(id,t,restoring,true);
+        last=append(MOVE,id,t,q,restoring);counts.history++;
+      }
+    }
+    const p=point(source);
+    if(seen(mirrored,time,p)){counts.duplicates++;return false}
+    if(!inside(p))return type===DOWN?false:cancel(id,time,restoring,true);
+    if(raw){
+      if((rawSamples.get(id)?.time??-Infinity)<=time)rawSamples.set(id,{time,x:p.x,y:p.y});
+      counts.raw++;
+    }
+    if(type===DOWN){
+      if(isPause(p)){onPause();return false}
+      if(isProgress(p)){counts.progress++;return false}
+      tracked.add(id);
+      if(pointer)try{el.setPointerCapture(id)}catch{}
+    }else if(type===UP){
+      tracked.delete(id);rawSamples.delete(id);
+    }
+    // A coalesced batch normally includes the outer event as its final sample.
+    if(last&&last.time===time&&samePoint(last,p))return false;
+    append(type,id,time,p,restoring);
+    if(type===DOWN&&onInput)onInput(p,id);
+    return type!==MOVE;
+  }
+  function fromPointer(type,e,raw=false){
+    if(type===DOWN&&e.pointerType!=='touch'&&e.button!=null&&e.button!==0)return;
+    if(type===MOVE&&e.isTrusted&&e.pointerType==='mouse'&&e.buttons===0)type=CANCEL;
+    const at=clock();
+    if(!receive(type,e.pointerId,e,e,at,frozen(),type===MOVE,raw))return;
+    if(type===DOWN&&deferPointer&&eager()){
+      const s=queue[queue.length-1],time=now();
+      if(s?.type===DOWN&&!s.restoring&&Number.isFinite(time)){
+        s.projected=time-(at-s.time)/1000;
+        const t=Math.min(time,Math.max(previous,s.projected));
+        const p={id:s.id,windowX:s.x,windowY:s.y,laneX:lane(s.x,s.w,s.h),active:1,down:1,moved:0};
+        if(s.projected>=resumeAt&&deferPointer(t,p)){
+          // Only contested Pointer presses need a second callback. A
+          // transition or a frame tick may flush them before this timer.
+          s.deferred=true;counts.deferred++;
+          if(pending===null&&typeof dom.setTimeout==='function'&&typeof dom.clearTimeout==='function'){
+            pending=dom.setTimeout(()=>{pending=null;if(!disposed)transition()},2);
+          }
+          return;
+        }
+      }
+    }
+    transition();
+  }
+  function fromTouch(type,e){
+    if(disposed||!isPlaying())return;
+    const at=clock(),changed=e.changedTouches,restoring=frozen(),token=epoch;
+    let flush=false;
+    if(type===CANCEL&&!changed?.length){
+      for(const id of tracked)if(id!==-1&&receive(type,id,e,e,at,restoring))flush=true;
+    }else for(let i=0;i<(changed?.length||0);i++){
+      const t=changed[i];
+      if(type===DOWN&&t.target&&t.target!==el&&!el.contains(t.target))continue;
+      if(type!==DOWN&&!tracked.has(t.identifier))continue;
+      lastTouch=at;
+      if(receive(type,t.identifier,e,t,at,restoring))flush=true;
+      if(epoch!==token)return;
+    }
+    if(flush)transition();
+  }
+  function fromMouse(type,e){
+    if(e.sourceCapabilities?.firesTouchEvents||e.button!==0&&type!==MOVE)return;
+    const at=clock();
+    if(type===DOWN&&at-lastTouch<800)return;
+    if(type===MOVE&&e.buttons===0)type=CANCEL;
+    if(receive(type,-1,e,e,at,frozen()))transition();
+  }
+  if(pointer){
+    listen(el,'pointerdown',e=>fromPointer(DOWN,e));
+    if(hasRaw(dom,el))listen(dom,'pointerrawupdate',e=>fromPointer(MOVE,e,true));
+    listen(dom,'pointermove',e=>fromPointer(MOVE,e));
+    listen(dom,'pointerup',e=>fromPointer(UP,e));
+    listen(dom,'pointercancel',e=>fromPointer(CANCEL,e));
+    listen(el,'lostpointercapture',e=>{
+      if(!el.hasPointerCapture?.(e.pointerId))fromPointer(CANCEL,e);
+    });
+  }else{
+    listen(el,'touchstart',e=>fromTouch(DOWN,e));
+    listen(dom,'touchmove',e=>fromTouch(MOVE,e));
+    listen(dom,'touchend',e=>fromTouch(UP,e));
+    listen(dom,'touchcancel',e=>fromTouch(CANCEL,e));
+    listen(el,'mousedown',e=>fromMouse(DOWN,e));
+    listen(dom,'mousemove',e=>fromMouse(MOVE,e));
+    listen(dom,'mouseup',e=>fromMouse(UP,e));
+  }
+  listen(dom,'blur',()=>{
+    if(!tracked.size)return;
+    const at=clock();
+    for(const id of tracked)append(CANCEL,id,at);
+    tracked.clear();rawSamples.clear();transition();
+  });
+  function moved(p,s){return !p||p.windowX!==s.x||p.windowY!==s.y}
+  function apply(s,type,terminal=false,downTime=undefined){
+    if(type===UP||type===CANCEL){active.delete(s.id);return}
+    const prev=active.get(s.id);
+    if(type!==DOWN&&!prev)return;
+    active.set(s.id,{id:s.id,generation:type===DOWN?++generation:prev.generation,
+      windowX:s.x,windowY:s.y,laneX:lane(s.x,s.w,s.h),active:1,
+      down:+(type===DOWN),moved:+(type===MOVE&&moved(prev,s)),terminal:+terminal,downTime});
+    if(type===DOWN)counts.maxFingers=Math.max(counts.maxFingers,active.size);
+  }
+  // Never mutate a contact already handed to the judge. Quiet frames reuse
+  // the existing contact records, only transitions need a second object.
+  const empty=Object.freeze([]);
+  function dispatch(t,restoring=false){
+    if(!restoring){
+      previous=t;counts.steps++;
+      step(t,active.size?Array.from(active.values()):empty);
+    }else counts.restored++;
+    for(const [id,p] of active){
+      if(p.down||p.moved||p.terminal)active.set(id,{...p,down:0,moved:0,terminal:0,downTime:undefined});
+    }
+  }
+  function drain(time,frameEnd){
+    if(disposed||!Number.isFinite(time))return;
+    const current=time;
+    if(current<previous)reset(current);
+    const token=epoch;
+    const paused=!!frozen();
+    if(paused)resumeAt=current;
+    if(queue.length){
+      clearPending();
+      const at=clock();
+      const events=queue;queue=[];
+      // Histories for separate pointers can overlap. Only interleave runs
+      // of moves with individually monotonic histories. Never move an older
+      // timestamp across a press/release or a previous event of the same ID.
+      if(reorder){
+        for(let i=0;i<events.length;){
+          if(events[i].type!==MOVE){i++;continue}
+          const start=i,last=new Map();
+          let monotonic=true;
+          while(i<events.length&&events[i].type===MOVE){
+            const m=events[i++];
+            if(m.time<last.get(m.id))monotonic=false;
+            last.set(m.id,m.time);
+          }
+          if(monotonic&&last.size>1){
+            const ordered=events.slice(start,i).sort((a,b)=>a.time-b.time);
+            for(let j=0;j<ordered.length;j++)events[start+j]=ordered[j];
+          }
+        }
+      }
+      reorder=false;
+      for(let index=0;index<events.length;){
+        const from=index,s=events[index++],t=s.time;
+        const age=Math.max(0,at-t);
+        counts.lastAgeMs=age;
+        const sampled=s.projected??(current-age/1000);
+        const restoring=paused||s.restoring||sampled<resumeAt;
+        let target=Math.min(current,Math.max(previous,sampled)),mixed=false;
+        if(!restoring&&sampled<previous-1e-7){
+          counts.late++;counts.maxLateMs=Math.max(counts.maxLateMs,(previous-sampled)*1000);
+        }
+        // Collect independent fingers in one time sample. A repeated ID
+        // always starts a separate transition, even with coarse timestamps.
+        while(index<events.length){
+          const n=events[index];
+          if(n.type!==s.type||n.restoring!==s.restoring)break;
+          if(n.time!==t&&(!s.deferred||n.time<t||n.time-t>2.000001))break;
+          if(s.deferred&&(n.projected===undefined||Math.abs(n.projected-sampled)>.00200001||
+            (n.projected<resumeAt)!==(sampled<resumeAt)))break;
+          let repeat=false;
+          for(let j=from;j<index;j++)if(events[j].id===n.id){repeat=true;break}
+          if(repeat)break;
+          if(s.deferred&&n.projected!==sampled){
+            mixed=true;target=Math.min(current,Math.max(target,n.projected));
+          }
+          index++;counts.merged++;
+        }
+        if(!restoring&&s.type===UP){
+          let terminal=false;
+          for(let j=from;j<index;j++){
+            const a=events[j],p=active.get(a.id);
+            if(!p||!moved(p,a))continue;
+            apply(a,MOVE,true);terminal=true;counts.terminal++;
+          }
+          if(terminal){
+            dispatch(target);
+            if(epoch!==token)return;
+          }
+        }
+        for(let j=from;j<index;j++){
+          const a=events[j];
+          apply(a,s.type,false,mixed?Math.min(current,Math.max(previous,a.projected)):undefined);
+        }
+        dispatch(target,restoring);
+        if(epoch!==token)return;
+      }
+    }
+    // Native run_song also updates at frame end for held fingers and timeouts.
+    if(frameEnd&&!paused)dispatch(current);
+  }
+  function update(time=now()){
+    // A render tick in the middle of a disputed two-pointer chord is not
+    // an input boundary. Delay just that tick until the scheduled flush.
+    if(queue.length&&queue[0].deferred&&time-queue[0].projected<.002&&time>=queue[0].projected)return;
+    drain(time,true);
+  }
+  return {reset,update,dispose,resize,get contacts(){return snapshot()},
+    get stats(){return {...counts,active:active.size,queued:queue.length,mode:pointer?'pointer':'touch'}}};
+}
+window.DE2WebInput=Object.freeze({create,lane,scale});
+})();
 </script>
 <script>// The manual session consumes input snapshots. Only judge events can affect
 // score, key requests and note lifetimes. Neither drawing nor resizing advances it.
@@ -9819,11 +10599,13 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
       showLabel=true;
     }
   }
-  const judge=window.DE2Judge.create(chart,{
+  const web=!!prefs.webJudge;
+  const judge=(web?window.DE2WebJudge:window.DE2Judge).create(chart,{
     speed:prefs.speed,difference:prefs.difference,scale:1,densityDpi:dpi,
     judgeOffset:prefs.judgeOffset/1000,optimized:prefs.optimized,trace:prefs.debug?trace:null
   },onEvent);
-  const input=window.DE2Input.create({
+  const input=(web?window.DE2WebInput:window.DE2Input).create({
+    deferPointer:web?judge.deferPointer:undefined,
     el,point:e=>fs.point(e),now:()=>audio.time,
     eventMode:prefs.eventMode||'auto',eager:()=>audio.playing,
     frozen:()=>!!(audio.returning||audio.pending),
@@ -9840,8 +10622,14 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
     // Reserve resets for a rotation or a switch to a substantially different stage.
     if(w&&h&&(Math.abs(width/w-1)>.25||Math.abs(height/h-1)>.25||
        (w>h*1.1&&height>width*1.1)||(h>w*1.1&&width>height*1.1)))input.reset(audio.time);
+    const wasResized=w&&(width!==w||height!==h);
     w=width;h=height;
-    judge.setScale(window.DE2Input.scale(w,h,prefs.responsive),dpi);
+    const scale=window.DE2Input.scale(w,h,prefs.responsive);
+    if(web){
+      input.resize?.(width,height,scale);
+      if(wasResized)judge.clearTouches();
+    }
+    judge.setScale(scale,dpi,w,h);
   }
   function reset(time=-2){
     practice=time>0;
@@ -9867,10 +10655,10 @@ function create({audio,el,viewport,fs,visual,prefs,isPlaying,onPause}){
   function view(){
     return {...stats,comboTime:hudComboTime,practice,hudLabel,hudLabelTime,hudRank,hudRankTime,hits,active:judge.active,states:judge.states,holdTimes:judge.holdTimes,
       debug:prefs.debug?{last:lastEvent,lastDown,contacts:input.contacts,stats:input.stats,w,h,offset:prefs.judgeOffset,
-        threshold:dpi*.16,optimized:prefs.optimized}:null};
+        threshold:dpi*.16,webJudge:web,optimized:prefs.optimized}:null};
   }
   resize();reset();
-  return {reset,resize,update,view,clearTouches:input.reset,dispose:input.dispose,
+  return {reset,resize,update,view,clearTouches:web?(t=>{input.reset(t);judge.clearTouches()}):input.reset,dispose:input.dispose,
     get inputStats(){return input.stats},get stats(){return stats},get hasHold(){return judge.states.includes(1)},get practice(){return practice}};
 }
 window.DE2Manual=Object.freeze({create});
@@ -10251,14 +11039,14 @@ function toast(value){
 }
 if(!A||!V||!R||!S||!window.DE2Fullscreen||!window.DE2Manual||!window.DE2Judge||!window.DE2Input){toast('播放器未能初始化，请在支持 JavaScript 的新版浏览器中打开。');return}
 const isPad=/iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1);
-const defaults={speed:5,sudden:0,optimized:false,calibrationGroup:'0',audioOffset:0,judgeOffset:0,keepKeys:false,flickScale:100,debug:false,music:100,piano:100,responsive:false,difference:true,
+const defaults={speed:5,sudden:0,optimized:false,webJudge:false,calibrationGroup:'0',audioOffset:0,judgeOffset:0,keepKeys:false,flickScale:100,debug:false,music:100,piano:100,responsive:false,difference:true,
   distinct:true,warnings:true,effects:true,quality:isPad?'2':'1',resolution:'auto',compat:false,eventMode:'auto',monitor:false};
 const settingKey='de2web.options.2',prefs={...defaults};
-const judgementFields=['speed','optimized','responsive','difference','flickScale','judgeOffset','audioOffset','debug','eventMode'];
+const judgementFields=['speed','optimized','webJudge','responsive','difference','flickScale','judgeOffset','audioOffset','debug','eventMode'];
 const groups=Array.from({length:3},()=>({audioOffset:0,judgeOffset:0}));
 const calibrationFields=['audioOffset','judgeOffset'];
-const modeName=()=>prefs.optimized?'Hold 改判':'标准判定';
-// Like the APK's two record files, separate scores from the two rulesets.
+const modeName=()=>prefs.webJudge?'Web 改判':prefs.optimized?'Hold 改判':'标准判定';
+// Keep both legacy record namespaces intact and store Web scores separately.
 // Only a compact chart identifier and a best score are retained locally.
 const ids=new WeakMap(),bestScores=new Map();
 function bestKey(c){
@@ -10277,7 +11065,7 @@ function bestKey(c){
     }
     ids.set(c,(a>>>0).toString(36)+'-'+(b>>>0).toString(36));
   }
-  return 'de2web.best.1.'+(prefs.optimized?'adjusted.':'standard.')+ids.get(c);
+  return 'de2web.best.1.'+(prefs.webJudge?'web.':prefs.optimized?'adjusted.':'standard.')+ids.get(c);
 }
 function showBest(s){
   const c=A.chart;
@@ -10328,8 +11116,11 @@ function changeSettings(save=true){
   for(const k of calibrationFields)groups[+prefs.calibrationGroup][k]=prefs[k];
   txt('speedValue',prefs.speed.toFixed(1));
   $('optimizedOther').checked=prefs.optimized;
+  $('webJudgeOther').checked=prefs.webJudge;
   if(!save||changed.includes('quality'))qualityUI();
-  txt('judgeRule',prefs.optimized?'按住长按时仍可点同轨音符。短于 50 ms 的长按起手即结算，同时启用滑音抢判修正。':'开启后可减少长按和滑音抢判。短于 50 ms 的长按会在起手时结算。');
+  txt('judgeRule',prefs.webJudge?'Web 改判 · 点按和滑音分开判定，改善多指重叠时的抢判。':
+    prefs.optimized?'Hold 改判 · 按住长按时仍可点同轨音符。短于 50 ms 的长按起手即结算，同时启用滑音抢判修正。':
+    '当前使用标准判定。两项只能开启一项，全部关闭即可恢复标准判定。');
   txt('distanceNote','当前需滑动约 '+(25.6*prefs.flickScale/100).toFixed(1)+' 个网页像素。');
   if(!save||changed.includes('audioOffset')||changed.includes('keepKeys')){
     A.setCalibration(prefs.audioOffset,prefs.keepKeys);
@@ -10341,7 +11132,7 @@ function changeSettings(save=true){
   A.volume(prefs.music/100,prefs.piano/100);
   if(!save||!changed.length)return;
   try{localStorage.setItem(settingKey,JSON.stringify({...prefs,groups}))}catch{}
-  if(changed.includes('optimized'))showBest();
+  if(changed.includes('optimized')||changed.includes('webJudge'))showBest();
   if(changed.includes('monitor'))clearMeter();
   if(!visual?.ready||changed.every(k=>['music','piano','compat','monitor','calibrationGroup','keepKeys'].includes(k)))return;
   if(phase==='ended')home(false);
@@ -10368,6 +11159,8 @@ function setSettings(data,save){
     if(el.type==='checkbox')el.checked=val;
     else {el.value=val;if(el.value==='')el.value=def}
   }
+  // Conflicting persisted flags are invalid. Preserve the legacy choice when it is the only flag.
+  if($('optimized').checked&&$('webJudge').checked)$('optimized').checked=$('webJudge').checked=false;
   changeSettings(save);
 }
 let saved={};
@@ -10375,7 +11168,14 @@ try{saved=JSON.parse(localStorage.getItem(settingKey)||localStorage.getItem('de2
 setSettings(saved,false);
 function onSetting(e){
   if(busy)return;
-  if(e.target===$('optimizedOther'))$('optimized').checked=e.target.checked;
+  const target=e.target;
+  if(target===$('optimized')||target===$('optimizedOther')){
+    $('optimized').checked=target.checked;
+    if(target.checked)$('webJudge').checked=false;
+  }else if(target===$('webJudge')||target===$('webJudgeOther')){
+    $('webJudge').checked=target.checked;
+    if(target.checked)$('optimized').checked=false;
+  }
   changeSettings();
 }
 $('settings').addEventListener('input',onSetting);
@@ -10449,7 +11249,7 @@ function buttons(){
   // outside playback, leaving live switches among the other three intact.
   $('quality').disabled=busy||(active&&prefs.quality==='3');
   $('qualityUltra').disabled=active&&prefs.quality!=='3';
-  for(const k of [...judgementFields,'optimizedOther','keepKeys','calibrationGroup'])$(k).disabled=active||busy;
+  for(const k of [...judgementFields,'optimizedOther','webJudgeOther','keepKeys','calibrationGroup'])$(k).disabled=active||busy;
   for(const el of document.querySelectorAll('[data-adjust]'))el.disabled=$(el.dataset.adjust).disabled;
   $('page-fullscreen').disabled=!ready||busy;
   $('page-fullscreen').setAttribute('aria-pressed',String(!!fs?.active));
@@ -10477,7 +11277,7 @@ function buttons(){
     info=finished?'演奏结算':active?(manualMode?'手动演奏':'自动演奏'):phase==='paused'?'已暂停':cover&&opening>0?'首音预览':'谱面预览';
     if(manual?.practice||(!manual&&manualMode&&phase==='ready'&&A.time>0&&A.time<A.duration))info+=' · 片段练习';
   }
-  if(enabled&&manualMode&&prefs.optimized)info+=' · '+modeName();
+  if(enabled&&manualMode&&(prefs.optimized||prefs.webJudge))info+=' · '+modeName();
   if(ready)info+=' · '+presetName(applied);
   txt('status',info);
   hud.setAttribute('aria-label',active?(manualMode?'手动演奏，右上角暂停':'自动演奏，点击暂停'):'谱面预览');
@@ -10791,7 +11591,7 @@ function pauseInfo(){
   txt('pauseTitle','已暂停');q('#resumeBtn span').textContent='继续演奏';
   txt('piece',A.project?.title||'');
   show('breakdown',!!manual);show('seekTip',!!manual);
-  txt('pauseSub',manual?((manual.practice?'PRACTICE':'MANUAL PLAY')+(prefs.optimized?' · HOLD 改判':'')):'AUTO PLAY');
+  txt('pauseSub',manual?((manual.practice?'PRACTICE':'MANUAL PLAY')+(prefs.webJudge?' · WEB 改判':prefs.optimized?' · HOLD 改判':'')):'AUTO PLAY');
   if(manual){
     const s=manual.stats;
     txt('nPerfect',s.perfect);txt('nEarly',s.early);txt('nLate',s.late);txt('nMiss',s.miss);
