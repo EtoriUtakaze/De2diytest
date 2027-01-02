@@ -1,0 +1,17 @@
+---
+layout: null
+---
+{%- assign prefix = '/Charts/' -%}
+{%- assign width = prefix | size -%}
+{%- assign formats = '.dnt,.dsproj,.zip,.json,.txt,.mp3,.wav,.wave,.ogg,.oga,.m4a,.aac,.flac,.opus,.png,.jpg,.jpeg,.webp' | split: ',' -%}
+{%- assign separator = '' -%}
+{"paths":[
+{%- for file in site.static_files -%}
+  {%- assign base = file.path | slice: 0, width -%}
+  {%- assign extension = file.extname | downcase -%}
+  {%- if base == prefix and formats contains extension -%}
+    {{- separator -}}{{- file.path | remove_first: prefix | jsonify -}}
+    {%- assign separator = ',' -%}
+  {%- endif -%}
+{%- endfor -%}
+]}
